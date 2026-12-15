@@ -214,15 +214,17 @@ public struct Scanner {
         return read(probe.launchAgentDirectories, .launchAgent) + read(probe.launchDaemonDirectories, .launchDaemon)
     }
 
+    private static var opensAtLogin: String { L("登录时打开", "opens at login") }
+
     static func schedule(_ plist: [String: Any]) -> String? {
-        if plist["KeepAlive"] as? Bool == true { return "一直运行" }
+        if plist["KeepAlive"] as? Bool == true { return L("一直运行", "always running") }
         if let seconds = plist["StartInterval"] as? Int, seconds > 0 {
-            if seconds % 86_400 == 0 { return "每 \(seconds / 86_400) 天运行一次" }
-            if seconds % 3_600 == 0 { return "每 \(seconds / 3_600) 小时运行一次" }
-            return "每 \(max(1, seconds / 60)) 分钟运行一次"
+            if seconds % 86_400 == 0 { return L("每 \(seconds / 86_400) 天运行一次", "runs \(every(seconds / 86_400, "day"))") }
+            if seconds % 3_600 == 0 { return L("每 \(seconds / 3_600) 小时运行一次", "runs \(every(seconds / 3_600, "hour"))") }
+            return L("每 \(max(1, seconds / 60)) 分钟运行一次", "runs \(every(max(1, seconds / 60), "minute"))")
         }
-        if plist["StartCalendarInterval"] != nil { return "定时运行" }
-        if plist["RunAtLoad"] as? Bool == true { return "登录时启动" }
+        if plist["StartCalendarInterval"] != nil { return L("定时运行", "runs on a schedule") }
+        if plist["RunAtLoad"] as? Bool == true { return L("登录时启动", "starts at login") }
         return nil
     }
 
@@ -264,7 +266,7 @@ public struct Scanner {
                 || entry.absoluteProgram.map { program in owned.contains { isInside(program, $0) } } ?? false
         }.map(\.item) + loginItems.filter { login in owned.contains { isInside(login.path, $0) || login.path == $0 } }
             .map { AutostartItem(kind: .loginItem, label: $0.name, path: display($0.path), program: nil,
-                                 programExists: files.fileExists(atPath: $0.path), disabled: nil, schedule: "登录时打开") }
+                                 programExists: files.fileExists(atPath: $0.path), disabled: nil, schedule: Self.opensAtLogin) }
             // 停用后的登录项已不在系统列表里，用停用记录补上，否则没有地方可以恢复。
             + records.filter { record in
                 record.toolId == rule.id && record.item.kind == .loginItem
@@ -274,6 +276,7 @@ public struct Scanner {
                 var item = record.item
                 item.disabled = true
                 item.programExists = true
+                item.schedule = Self.opensAtLogin
                 return item
             }
 
@@ -282,7 +285,7 @@ public struct Scanner {
         var notes: [String] = []
         let status = judge(rule, presence: presence, lastUsed: lastUsed, lastChange: lastChange,
                            isRunning: !matching.isEmpty, notes: &notes)
-        if sized.contains(where: { !$0.complete }) { notes.append("部分目录没有读取权限，占用是下限。") }
+        if sized.contains(where: { !$0.complete }) { notes.append(L("部分目录没有读取权限，占用是下限。", "Some folders could not be read, so the real size may be larger.")) }
 
         return ToolReport(
             id: rule.id, name: rule.name, category: rule.category, status: status, installs: presence.installs,
@@ -299,27 +302,27 @@ public struct Scanner {
         if rule.kind == .store { return .store }
         if presence.installs.isEmpty {
             if isRunning {
-                notes.append("没有找到安装位置，但相关进程仍在运行。")
+                notes.append(L("没有找到安装位置，但相关进程仍在运行。", "No install location was found, but related processes are still running."))
                 return .unknown
             }
             return .leftover
         }
         let cutoff = probe.now.addingTimeInterval(-Double(idleDays) * 86_400)
         guard let lastUsed else {
-            notes.append("系统没有记录使用时间。")
+            notes.append(L("系统没有记录使用时间。", "macOS has no record of when it was used."))
             return .unknown
         }
         if lastUsed >= cutoff { return .active }
         if isRunning {
-            notes.append("很久没有重新打开，但目前正在运行。")
+            notes.append(L("很久没有重新打开，但目前正在运行。", "It has not been reopened for a long time, but it is running now."))
             return .unknown
         }
         if let lastChange, lastChange >= cutoff {
-            notes.append("很久没有打开，但数据近期有变动。")
+            notes.append(L("很久没有打开，但数据近期有变动。", "It has not been opened for a long time, but its data changed recently."))
             return .unknown
         }
         if presence.installs.contains(where: { $0.kind == .cli && $0.source != .insideApp }) {
-            notes.append("应用很久没有打开，但还装有命令行版，无法判断是否在用。")
+            notes.append(L("应用很久没有打开，但还装有命令行版，无法判断是否在用。", "The app has not been opened for a long time, but its command-line version is installed, so it is unclear whether you use it."))
             return .unknown
         }
         return .idle

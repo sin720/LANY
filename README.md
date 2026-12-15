@@ -34,9 +34,9 @@
 
 在其他分组里点一个工具，可以看到它的状态原因、占用明细和自启项，并在访达中定位。
 
-顶栏、侧边栏和右侧详情栏都可以拖动边线调整大小，双击边线恢复默认。
+顶栏、侧边栏和右侧详情栏都可以拖动边线调整大小。
 
-按 ⌘, 或点侧边栏最下面的“设置”，可以改配色、闲置标准和是否检查登录项，也可以让标过“留下”的工具重新提醒。
+按 ⌘, 或点侧边栏最下面的“设置”，可以切换中文和英文，改配色、闲置标准和是否检查登录项，也可以让标过“留下”的工具重新提醒。
 
 ### 命令行
 
@@ -54,6 +54,7 @@ swift build -c release
 | 选项 | 作用 |
 |---|---|
 | `--idle-days 90` | 修改闲置标准，默认 60 天 |
+| `--lang en` | 用英文显示，默认中文，其他命令也能用 |
 | `--login-items` | 同时检查登录项，macOS 可能会请你授权访问 System Events |
 | `--json` | 输出 JSON，个人目录显示为 `~` |
 
@@ -131,7 +132,7 @@ swift build -c release
 
 ## 补充规则
 
-规则在 `Sources/KeepSomeCore/Resources/rules.json`。提交前请运行：
+规则在 `Sources/KeepSomeCore/Resources/rules.json`。名称里有中文时要写 `nameEn`，停用说明要写 `noteEn`。界面文字用 `L("中文", "English")`，两种一起写。提交前请运行：
 
 ```bash
 .build/release/keepsome rules check Sources/KeepSomeCore/Resources/rules.json

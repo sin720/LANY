@@ -10,11 +10,11 @@ public enum UsageStatus: String, Codable, Sendable {
 
     public var title: String {
         switch self {
-        case .active: return "在用"
-        case .idle: return "闲置"
-        case .unknown: return "未知"
-        case .leftover: return "疑似残留"
-        case .store: return "共用仓库"
+        case .active: return L("在用", "Active")
+        case .idle: return L("闲置", "Idle")
+        case .unknown: return L("未知", "Unknown")
+        case .leftover: return L("疑似残留", "Leftover")
+        case .store: return L("共用仓库", "Shared")
         }
     }
 }

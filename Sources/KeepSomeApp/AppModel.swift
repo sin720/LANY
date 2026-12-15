@@ -46,7 +46,7 @@ final class AppModel {
     /// 用户决定留下、不再提醒的建议。
     private(set) var keptAdvice = Set(UserDefaults.standard.stringArray(forKey: "keptAdvice") ?? [])
     /// 规则库里全部工具的名称，没有安装的后继产品也要能显示名字。
-    let ruleNames = (try? RuleLibrary.bundled())?.names ?? [:]
+    private(set) var ruleNames = (try? RuleLibrary.bundled())?.names ?? [:]
 
     private var generation = 0
 
@@ -58,6 +58,13 @@ final class AppModel {
     var selectedTool: ToolReport? {
         guard case .filter = sidebar else { return nil }
         return visibleTools.first { $0.id == selection }
+    }
+
+    /// 旧的结果还是上一种语言，清掉后由主窗口重新扫描。
+    func languageChanged() {
+        ruleNames = (try? RuleLibrary.bundled())?.names ?? [:]
+        report = nil
+        errorMessage = nil
     }
 
     /// 重新扫描。扫描期间保留上一次的结果；连续触发时只采用最后一次。

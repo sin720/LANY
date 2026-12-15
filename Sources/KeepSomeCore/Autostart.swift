@@ -28,12 +28,12 @@ public enum AutostartError: LocalizedError, Equatable {
 
     public var errorDescription: String? {
         switch self {
-        case .notManageable: return "这一项需要管理员权限，请在系统设置里处理。"
-        case .loginItemsUnreadable: return "没能读取登录项。请在“系统设置 › 隐私与安全性 › 自动化”里允许访问 System Events。"
-        case .registeredByApp: return "这个登录项由应用自己注册，macOS 不允许其他应用停用。请在系统设置的“登录项与扩展”里关闭。"
-        case .programMissing: return "要启动的程序已经不在原来的位置，无法恢复。"
-        case .recordsUnreadable: return "停用记录文件已损坏。为了不丢失恢复信息，没有执行任何改动。"
-        case .notApplied: return "系统没有接受这次改动，自启状态保持不变。"
+        case .notManageable: return L("这一项需要管理员权限，请在系统设置里处理。", "This item needs administrator rights. Change it in System Settings.")
+        case .loginItemsUnreadable: return L("没能读取登录项。请在“系统设置 › 隐私与安全性 › 自动化”里允许访问 System Events。", "Could not read login items. Allow access to System Events in System Settings › Privacy & Security › Automation.")
+        case .registeredByApp: return L("这个登录项由应用自己注册，macOS 不允许其他应用停用。请在系统设置的“登录项与扩展”里关闭。", "The app registered this login item itself, and macOS does not let other apps turn it off. Turn it off in System Settings › Login Items & Extensions.")
+        case .programMissing: return L("要启动的程序已经不在原来的位置，无法恢复。", "The program it starts is no longer where it was, so it can't be turned back on.")
+        case .recordsUnreadable: return L("停用记录文件已损坏。为了不丢失恢复信息，没有执行任何改动。", "The autostart record file is damaged. Nothing was changed, so no restore information is lost.")
+        case .notApplied: return L("系统没有接受这次改动，自启状态保持不变。", "macOS did not accept the change. Autostart stays as it was.")
         }
     }
 

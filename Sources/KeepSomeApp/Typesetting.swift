@@ -6,9 +6,9 @@ import SwiftUI
 enum Typesetting {
     private enum Script { case han, latin }
 
-    /// 西文：18 号约 -2.2%，40 号约 -4%，60 号以上 -5%。
+    /// 西文：21 号约 -1.7%，40 号约 -3.5%，60 号以上 -5%。
     private static func latin(_ size: CGFloat) -> CGFloat {
-        -0.05 * pow(min(max((size - 10) / 50, 0), 1), 0.45) - Typeface.current.latinSlack
+        -0.05 * pow(min(max((size - 10) / 50, 0), 1), 0.7) - Typeface.current.latinSlack
     }
     /// 中文：18 号几乎不动，40 号约 -2.6%，92 号以上 -6.5%。
     private static func han(_ size: CGFloat) -> CGFloat { -0.065 * pow(min(max((size - 16) / 76, 0), 1), 0.8) }
@@ -22,6 +22,8 @@ enum Typesetting {
     private static func gap(_ left: Character, _ right: Character, size: CGFloat) -> CGFloat {
         let (a, b) = (script(left), script(right))
         var value = a == b ? (a == .han ? han(size) : latin(size)) : (han(size) + latin(size)) / 2
+        // 空格两边各收一次会把单词挤到一起，只收一点。
+        if left == " " || right == " " { value *= 0.25 }
         // 全角标点有半个字是空的。
         if "，。、；：".contains(left) { value -= 0.34 }
         // 括号不跟着收紧，否则会贴住数字。

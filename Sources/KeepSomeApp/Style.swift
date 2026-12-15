@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // 界面的视觉规范：炭黑、暖白、一种荧光绿；收紧的粗黑大字；通栏细线；没有圆角和阴影。
 import AppKit
+import KeepSomeCore
 import SwiftUI
 
 // MARK: 颜色
@@ -225,8 +226,8 @@ struct OnOffStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
         Button { configuration.isOn.toggle() } label: {
             HStack(spacing: 0) {
-                cell("开", active: configuration.isOn, fill: .marker, text: .onMarker)
-                cell("关", active: !configuration.isOn, fill: .ink, text: .ground)
+                cell(L("开", "On"), active: configuration.isOn, fill: .marker, text: .onMarker)
+                cell(L("关", "Off"), active: !configuration.isOn, fill: .ink, text: .ground)
             }
             .overlay(Rectangle().strokeBorder(Color.ink, lineWidth: 1))
             .contentShape(Rectangle())
@@ -259,7 +260,7 @@ struct Block<Content: View>: View {
                 HStack(alignment: .lastTextBaseline, spacing: size * 0.4) {
                     if let count { CountBadge(count: count, beside: size).accessibilityHidden(true) }
                     Text(display: title, size).accessibilityAddTraits(.isHeader)
-                        .accessibilityLabel(count.map { "\(title)，\($0)" } ?? title)
+                        .accessibilityLabel(count.map { L("\(title)，\($0)", "\(title), \($0)") } ?? title)
                 }
                 Spacer(minLength: 0)
                 if let figure { Text(figure: figure, size).fixedSize() }
@@ -302,7 +303,7 @@ struct EmptyNote: View {
         .accessibilityElement(children: .combine)
     }
 
-    static func search(_ text: String) -> EmptyNote { EmptyNote(title: "没有找到“\(text)”", note: "换个名称或用途再试试") }
+    static func search(_ text: String) -> EmptyNote { EmptyNote(title: L("没有找到“\(text)”", "No Results for “\(text)”"), note: L("换个名称或用途再试试", "Try another name or use")) }
 }
 
 /// 需要先看到的提示，前面用记号标出来。
@@ -331,9 +332,9 @@ enum Appearance: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .system: return "跟随系统"
-        case .light: return "浅色"
-        case .dark: return "深色"
+        case .system: return L("跟随系统", "System")
+        case .light: return L("浅色", "Light")
+        case .dark: return L("深色", "Dark")
         }
     }
     /// 直接设在应用上，确认框和菜单也一起变。

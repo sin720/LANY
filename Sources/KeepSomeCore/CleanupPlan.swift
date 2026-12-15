@@ -32,11 +32,11 @@ public struct CleanupItem: Identifiable, Sendable {
         case autostart, program, oldVersion, cache, personal
         public var title: String {
             switch self {
-            case .autostart: return "自启与后台服务"
-            case .program: return "程序"
-            case .oldVersion: return "旧版本"
-            case .cache: return "缓存和运行组件"
-            case .personal: return "个人数据和设置"
+            case .autostart: return L("自启与后台服务", "Autostart & Background")
+            case .program: return L("程序", "Program")
+            case .oldVersion: return L("旧版本", "Old Versions")
+            case .cache: return L("缓存和运行组件", "Caches & Components")
+            case .personal: return L("个人数据和设置", "Personal Data & Settings")
             }
         }
     }
@@ -114,19 +114,19 @@ struct PathGuard {
 
     func reasonToBlock(_ path: String, owner: String, allowsLink: Bool) -> String? {
         let parts = path.split(separator: "/", omittingEmptySubsequences: false).dropFirst()
-        guard path.hasPrefix("/"), !parts.contains(where: { $0.isEmpty || $0 == "." || $0 == ".." }) else { return "路径不规范" }
-        guard let identity = FileIdentity(path) else { return "已经不存在" }
-        if identity.isLink, !allowsLink { return "这是一个链接，实际内容在别处，请手动处理" }
-        if !isAllowedPlace(path) { return "不在允许处理的位置" }
-        guard let parent = Self.realPath((path as NSString).deletingLastPathComponent) else { return "无法确认实际位置" }
+        guard path.hasPrefix("/"), !parts.contains(where: { $0.isEmpty || $0 == "." || $0 == ".." }) else { return L("路径不规范", "The path is unusual") }
+        guard let identity = FileIdentity(path) else { return L("已经不存在", "It no longer exists") }
+        if identity.isLink, !allowsLink { return L("这是一个链接，实际内容在别处，请手动处理", "This is a link and the content is elsewhere. Please handle it yourself") }
+        if !isAllowedPlace(path) { return L("不在允许处理的位置", "It is outside the places KeepSome may change") }
+        guard let parent = Self.realPath((path as NSString).deletingLastPathComponent) else { return L("无法确认实际位置", "Its real location could not be confirmed") }
         // 上级目录可能是链接，确认实际位置仍然在允许的范围里。
         let realHome = Self.realPath(home) ?? home
         guard parent == realHome || parent.hasPrefix(realHome + "/") || parent == "/Applications" || parent.hasPrefix("/Applications/")
             || parent == "/usr/local/bin" || parent == "/opt/homebrew/bin" || parent.hasPrefix("/Library/")
-        else { return "实际位置在个人目录之外，请手动处理" }
-        if let other = otherOwner(of: path, owner: owner) { return "里面有 \(other) 的数据" }
+        else { return L("实际位置在个人目录之外，请手动处理", "Its real location is outside your home folder. Please handle it yourself") }
+        if let other = otherOwner(of: path, owner: owner) { return L("里面有 \(other) 的数据", "It contains data from \(other)") }
         if !Self.isWritable((path as NSString).deletingLastPathComponent) || (!identity.isLink && !Self.isWritable(path)) {
-            return path.hasSuffix(".app") ? "需要管理员权限，请在访达里把它拖到废纸篓" : "需要管理员权限，请手动处理"
+            return path.hasSuffix(".app") ? L("需要管理员权限，请在访达里把它拖到废纸篓", "It needs administrator rights. Drag it to the Trash in Finder") : L("需要管理员权限，请手动处理", "It needs administrator rights. Please handle it yourself")
         }
         return nil
     }
@@ -220,7 +220,7 @@ public struct CleanupPlanner: Sendable {
         } else {
             for item in tool.autostart { addAutostart(item) }
             for install in tool.installs { addProgram(install) }
-            for link in tool.brokenLinks { add(.trash(path: expand(link)), .program, "失效的命令链接", path: expand(link), bytes: 0, allowsLink: true) }
+            for link in tool.brokenLinks { add(.trash(path: expand(link)), .program, L("失效的命令链接", "Broken Command Link"), path: expand(link), bytes: 0, allowsLink: true) }
             for data in tool.paths where DataKind(rawValue: data.kind) != nil { addData(data) }
             for id in rule.bundleIds { addStandardFiles(id) }
             addOldVersions()
@@ -230,77 +230,77 @@ public struct CleanupPlanner: Sendable {
             guard let path = item.path.map(expand) else { return }
             switch item.kind {
             case .loginItem:
-                if item.disabled != true { add(.loginItem(path: path), .autostart, "登录项：\(item.label)", path: path, bytes: 0, checksPath: false) }
+                if item.disabled != true { add(.loginItem(path: path), .autostart, L("登录项：\(item.label)", "Login Item: \(item.label)"), path: path, bytes: 0, checksPath: false) }
             case .launchAgent where (path as NSString).deletingLastPathComponent == "\(home)/Library/LaunchAgents":
                 add(.agent(label: item.label, path: path), .autostart, item.label, path: path,
-                    blocked: AutostartManager.isSafeLabel(item.label) ? nil : "服务名称不规范，请手动处理")
+                    blocked: AutostartManager.isSafeLabel(item.label) ? nil : L("服务名称不规范，请手动处理", "The service name is unusual. Please handle it yourself"))
             case .launchAgent, .launchDaemon:
-                add(.agent(label: item.label, path: path), .autostart, item.label, path: path, blocked: "需要管理员权限，请手动处理")
+                add(.agent(label: item.label, path: path), .autostart, item.label, path: path, blocked: L("需要管理员权限，请手动处理", "It needs administrator rights. Please handle it yourself"))
             }
         }
 
         func addProgram(_ install: InstallRecord) {
             let path = expand(install.path)
             let target = install.resolvedPath.map(expand) ?? path
-            let title = install.kind == .app ? "应用" : "命令行工具"
+            let title = install.kind == .app ? L("应用", "App") : L("命令行工具", "Command-Line Tool")
             let size = install.kind == .app ? knownSizes[path] : install.packageRoot.flatMap { knownSizes[expand($0)] }
             switch install.source {
             case .homebrewCask, .homebrewFormula:
                 guard let name = install.packageName, let prefix = install.packagePrefix else {
-                    return add(.trash(path: path), .program, title, path: path, bytes: size, blocked: "请用 Homebrew 卸载", main: true)
+                    return add(.trash(path: path), .program, title, path: path, bytes: size, blocked: L("请用 Homebrew 卸载", "Uninstall it with Homebrew"), main: true)
                 }
                 add(.homebrew(name: name, isCask: install.source == .homebrewCask, prefix: prefix), .program, title, path: path,
-                    bytes: size, warning: "由 Homebrew 卸载，不进废纸篓，不能放回", checksPath: false, main: true)
+                    bytes: size, warning: L("由 Homebrew 卸载，不进废纸篓，不能放回", "Uninstalled by Homebrew. It skips the Trash and can't be put back"), checksPath: false, main: true)
             case .npm:
                 guard let name = install.packageName, let prefix = install.packagePrefix else {
-                    return add(.trash(path: path), .program, title, path: path, bytes: size, allowsLink: true, blocked: "请用安装它的包管理器卸载", main: true)
+                    return add(.trash(path: path), .program, title, path: path, bytes: size, allowsLink: true, blocked: L("请用安装它的包管理器卸载", "Uninstall it with the package manager that installed it"), main: true)
                 }
                 add(.npm(name: name, prefix: prefix), .program, title, path: path, bytes: size,
-                    warning: "由 npm 卸载，不进废纸篓，不能放回", checksPath: false, main: true)
+                    warning: L("由 npm 卸载，不进废纸篓，不能放回", "Uninstalled by npm. It skips the Trash and can't be put back"), checksPath: false, main: true)
             case .insideApp:
                 if FileIdentity(path)?.isLink == true {
-                    add(.trash(path: path), .program, "应用自带的命令链接", path: path, bytes: 0, allowsLink: true)
+                    add(.trash(path: path), .program, L("应用自带的命令链接", "Command Link Added by the App"), path: path, bytes: 0, allowsLink: true)
                 }
             case .direct:
                 // 这些工具把程序拆放在好几处，只移走其中一个文件并不算卸载。
                 let managers = ["/uv/tools/": "uv", "/pipx/": "pipx", "/.bun/": "bun", "/.volta/": "Volta", "/pnpm/": "pnpm"]
                 let manager = managers.first { target.contains($0.key) }?.value
                 let isLink = install.kind == .cli && FileIdentity(path)?.isLink == true
-                if isLink, manager == nil { add(.trash(path: path), .program, "命令链接", path: path, bytes: 0, allowsLink: true) }
+                if isLink, manager == nil { add(.trash(path: path), .program, L("命令链接", "Command Link"), path: path, bytes: 0, allowsLink: true) }
                 add(.trash(path: isLink ? target : path), .program, title, path: isLink ? target : path,
-                    blocked: manager.map { "请用安装它的 \($0) 卸载" }, main: true)
+                    blocked: manager.map { L("请用安装它的 \($0) 卸载", "Uninstall it with \($0), which installed it") }, main: true)
             }
         }
 
         func addData(_ data: SizedPath) {
             let path = expand(data.path)
             let kind = DataKind(rawValue: data.kind)!
-            let sharers = data.sharedWith.map { names[$0] ?? $0 }.joined(separator: "、")
+            let sharers = data.sharedWith.map { names[$0] ?? $0 }.listed()
             let disposable = kind == .cache || kind == .runtime
             let title: String
             switch kind {
-            case .cache: title = "缓存"
-            case .runtime: title = "运行组件"
-            case .models: title = "模型"
-            case .config: title = "设置"
-            case .data: title = "数据"
+            case .cache: title = L("缓存", "Cache")
+            case .runtime: title = L("运行组件", "Components")
+            case .models: title = L("模型", "Models")
+            case .config: title = L("设置", "Settings")
+            case .data: title = L("数据", "Data")
             }
             let worktrees = (try? FileManager.default.contentsOfDirectory(atPath: "\(path)/worktrees"))?.contains { !$0.hasPrefix(".") } == true
             add(.trash(path: path), disposable ? .cache : .personal, title, path: path, bytes: data.bytes,
-                blocked: sharers.isEmpty ? nil : "\(sharers) 还在使用",
-                warning: worktrees ? "里面有项目的工作副本，可能包含没提交的代码" : kind == .data ? "可能包含聊天记录、登录状态等个人内容" : nil)
+                blocked: sharers.isEmpty ? nil : L("\(sharers) 还在使用", "Still used by \(sharers)"),
+                warning: worktrees ? L("里面有项目的工作副本，可能包含没提交的代码", "It holds working copies of projects and may include uncommitted code") : kind == .data ? L("可能包含聊天记录、登录状态等个人内容", "It may include chats, sign-ins and other personal content") : nil)
         }
 
         /// macOS 按应用标识存放的标准文件，名称完全一致才算。
         func addStandardFiles(_ bundleId: String) {
             let library = "\(home)/Library"
             let files: [(String, CleanupItem.Group, String)] = [
-                ("Caches/\(bundleId)", .cache, "缓存"),
-                ("Saved Application State/\(bundleId).savedState", .cache, "窗口状态"),
-                ("Preferences/\(bundleId).plist", .personal, "偏好设置"),
-                ("HTTPStorages/\(bundleId)", .personal, "网络数据"),
-                ("HTTPStorages/\(bundleId).binarycookies", .personal, "网络数据"),
-                ("WebKit/\(bundleId)", .personal, "网页数据"),
+                ("Caches/\(bundleId)", .cache, L("缓存", "Cache")),
+                ("Saved Application State/\(bundleId).savedState", .cache, L("窗口状态", "Window State")),
+                ("Preferences/\(bundleId).plist", .personal, L("偏好设置", "Preferences")),
+                ("HTTPStorages/\(bundleId)", .personal, L("网络数据", "Network Data")),
+                ("HTTPStorages/\(bundleId).binarycookies", .personal, L("网络数据", "Network Data")),
+                ("WebKit/\(bundleId)", .personal, L("网页数据", "Web Data")),
             ]
             for (relative, group, title) in files where FileIdentity("\(library)/\(relative)") != nil {
                 add(.trash(path: "\(library)/\(relative)"), group, title, path: "\(library)/\(relative)")

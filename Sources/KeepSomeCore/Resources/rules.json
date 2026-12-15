@@ -131,6 +131,7 @@
           "antigravity-cli"
         ],
         "note": "个人用户已转到 Antigravity CLI；企业版和 API 密钥用户仍可使用。",
+        "noteEn": "Personal users have been moved to Antigravity CLI. Enterprise and API key users can still use it.",
         "source": "https://geminicli.com/docs/changelogs/"
       }
     },
@@ -956,6 +957,7 @@
     {
       "id": "chatgpt-classic",
       "name": "ChatGPT Classic（旧版）",
+      "nameEn": "ChatGPT Classic (old)",
       "category": "chat",
       "kind": "tool",
       "source": "local-install",
@@ -1203,6 +1205,7 @@
     {
       "id": "doubao",
       "name": "豆包",
+      "nameEn": "Doubao",
       "category": "chat",
       "kind": "tool",
       "source": "https://formulae.brew.sh/cask/doubao",
@@ -1384,6 +1387,7 @@
           "chatgpt"
         ],
         "note": "已停止服务，浏览功能并入 ChatGPT 桌面应用。书签等浏览数据不会自动迁移。",
+        "noteEn": "Shut down. Browsing has moved into the ChatGPT desktop app. Bookmarks and other browsing data are not moved for you.",
         "source": "https://formulae.brew.sh/cask/chatgpt-atlas"
       }
     },
@@ -1529,6 +1533,7 @@
     {
       "id": "doubao-ime",
       "name": "豆包输入法",
+      "nameEn": "Doubao Input Method",
       "category": "voice",
       "kind": "tool",
       "source": "local-install",
@@ -1957,6 +1962,7 @@
     {
       "id": "msty",
       "name": "Msty（旧版）",
+      "nameEn": "Msty (old)",
       "category": "local-model",
       "kind": "tool",
       "source": "https://formulae.brew.sh/cask/msty",
@@ -1985,12 +1991,14 @@
         "since": "2026-01-02",
         "replacedBy": [],
         "note": "已停止维护，官方后继产品是 Msty Studio。",
+        "noteEn": "No longer maintained. The official successor is Msty Studio.",
         "source": "https://formulae.brew.sh/cask/msty"
       }
     },
     {
       "id": "huggingface-cache",
       "name": "Hugging Face 模型缓存",
+      "nameEn": "Hugging Face Model Cache",
       "category": "local-model",
       "kind": "store",
       "source": "https://huggingface.co/docs/huggingface_hub/guides/manage-cache",

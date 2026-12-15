@@ -12,11 +12,11 @@ public enum DateText {
     public static func relative(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> String {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)).day ?? 0
         switch days {
-        case ..<1: return "今天"
-        case 1: return "昨天"
-        case ..<60: return "\(days) 天前"
-        case ..<730: return "\(days / 30) 个月前"
-        default: return "\(days / 365) 年前"
+        case ..<1: return L("今天", "Today")
+        case 1: return L("昨天", "Yesterday")
+        case ..<60: return L("\(days) 天前", "\(days) days ago")
+        case ..<730: return L("\(days / 30) 个月前", "\(plural(days / 30, "month")) ago")
+        default: return L("\(days / 365) 年前", "\(plural(days / 365, "year")) ago")
         }
     }
 }

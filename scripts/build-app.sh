@@ -13,7 +13,7 @@ NAME="KeepSome"
 DISPLAY_NAME="去留"
 BUNDLE_ID="${BUNDLE_ID:-local.keepsome.app}"
 VERSION="1.0.0"
-BUILD="15"
+BUILD="16"
 SIGN_IDENTITY="${SIGN_IDENTITY:--}"
 APP="dist/$NAME.app"
 
@@ -41,8 +41,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>CFBundleShortVersionString</key><string>$VERSION</string>
     <key>CFBundleVersion</key><string>$BUILD</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
-    <key>CFBundleDevelopmentRegion</key><string>zh-Hans</string>
-    <key>CFBundleLocalizations</key><array><string>zh-Hans</string></array>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleLocalizations</key><array><string>zh-Hans</string><string>en</string></array>
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
     <key>NSHighResolutionCapable</key><true/>
@@ -51,8 +51,14 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </dict>
 </plist>
 PLIST
-mkdir -p "$APP/Contents/Resources/zh-Hans.lproj"
-printf 'CFBundleDisplayName = "%s";\nCFBundleName = "%s";\n' "$DISPLAY_NAME" "$DISPLAY_NAME" > "$APP/Contents/Resources/zh-Hans.lproj/InfoPlist.strings"
+# 应用名和系统授权提示的两种语言。
+strings() {
+    mkdir -p "$APP/Contents/Resources/$1.lproj"
+    printf 'CFBundleDisplayName = "%s";\nCFBundleName = "%s";\nNSAppleEventsUsageDescription = "%s";\n' "$2" "$2" "$3" \
+        > "$APP/Contents/Resources/$1.lproj/InfoPlist.strings"
+}
+strings zh-Hans "$DISPLAY_NAME" "用来查看哪些 AI 工具会开机自启，并在你确认后停用或恢复。"
+strings en "$NAME" "Used to see which AI tools open at login, and to turn them off or back on after you confirm."
 plutil -lint "$APP/Contents/Info.plist" >/dev/null
 
 # 本机签名只能在自己的 Mac 上直接打开。公开发布需要开发者证书和公证，见 release.sh。

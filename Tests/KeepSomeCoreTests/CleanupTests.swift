@@ -305,7 +305,7 @@ final class CleanupTests: XCTestCase {
         fake.onCommand = { try? FileManager.default.removeItem(atPath: room) }
         XCTAssertEqual(try executor().run(value, selected: value.defaultSelection).compactMap(\.failure), [])
         XCTAssertEqual(fake.commands.last, ["\(root)/brew/bin/brew", "uninstall", "--cask", "a-cask"])
-        XCTAssertEqual(try executor().history().first?.permanent, ["应用（Homebrew：a-cask）"])
+        XCTAssertEqual(try executor().history().first?.permanent, ["Homebrew: a-cask"])
     }
 
     // MARK: 记录

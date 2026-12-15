@@ -10,10 +10,8 @@ struct SettingsView: View {
     @Binding var checkLoginItems: Bool
     @Binding var showSidebar: Bool
     @Binding var appearance: Appearance
+    @Binding var language: Language
 
-    @AppStorage(Pane.masthead.rawValue) private var mastheadHeight = Pane.masthead.standard
-    @AppStorage(Pane.sidebar.rawValue) private var sidebarWidth = Pane.sidebar.standard
-    @AppStorage(Pane.inspector.rawValue) private var inspectorWidth = Pane.inspector.standard
 
     private static let rules = try? RuleLibrary.bundled()
     private static let records = "~/Library/Application Support/KeepSome"
@@ -23,56 +21,52 @@ struct SettingsView: View {
             header
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Block(title: "外观") {
-                        SettingRow("配色") {
-                            Choices(title: "配色", options: Appearance.allCases.map { ($0, $0.title) }, selection: $appearance)
+                    Block(title: L("外观", "Appearance")) {
+                        SettingRow(L("语言 / Language", "Language / 语言"),
+                                   L("立即生效。菜单栏里由系统提供的项目，下次打开时更换", "Applies right away. Menu items provided by macOS change the next time you open KeepSome")) {
+                            Choices(title: L("语言", "Language"), options: Language.allCases.map { ($0, $0.title) }, selection: $language)
+                                // 清理进行到一半时不换，免得同一个窗口里两种文字。
+                                .disabled(model.cleanup != nil)
                         }
-                        SettingRow("显示目录", "主窗口左侧的分类目录") {
-                            Toggle("显示目录", isOn: $showSidebar).toggleStyle(OnOffStyle())
+                        SettingRow(L("配色", "Colors")) {
+                            Choices(title: L("配色", "Colors"), options: Appearance.allCases.map { ($0, $0.title) }, selection: $appearance)
                         }
-                        SettingRow("各栏大小", "拖动主窗口里的分隔线调整，双击分隔线恢复单独一栏") {
-                            Button("恢复默认") {
-                                mastheadHeight = Pane.masthead.standard
-                                sidebarWidth = Pane.sidebar.standard
-                                inspectorWidth = Pane.inspector.standard
-                            }
-                            .buttonStyle(.block)
-                            .disabled(mastheadHeight == Pane.masthead.standard && sidebarWidth == Pane.sidebar.standard
-                                && inspectorWidth == Pane.inspector.standard)
+                        SettingRow(L("显示目录", "Show sidebar"), L("主窗口左侧的分类目录", "The list of categories on the left of the main window")) {
+                            Toggle(L("显示目录", "Show sidebar"), isOn: $showSidebar).toggleStyle(OnOffStyle())
                         }
                     }
-                    Block(title: "扫描") {
-                        SettingRow("多久没用算闲置", "改动后会重新扫描") {
-                            Choices(title: "多久没用算闲置", options: idleDayOptions.map { ($0, "\($0) 天") }, selection: $idleDays)
+                    Block(title: L("扫描", "Scanning")) {
+                        SettingRow(L("多久没用算闲置", "Idle after"), L("改动后会重新扫描", "Changing this scans again")) {
+                            Choices(title: L("多久没用算闲置", "Idle after"), options: idleDayOptions.map { ($0, L("\($0) 天", "\($0) days")) }, selection: $idleDays)
                         }
-                        SettingRow("检查登录项", "找出登录后自动打开的应用。第一次检查时，macOS 会请你授权") {
-                            Toggle("检查登录项", isOn: $checkLoginItems).toggleStyle(OnOffStyle())
+                        SettingRow(L("检查登录项", "Check login items"), L("找出登录后自动打开的应用。第一次检查时，macOS 会请你授权", "Finds apps that open when you log in. macOS will ask for your permission the first time")) {
+                            Toggle(L("检查登录项", "Check login items"), isOn: $checkLoginItems).toggleStyle(OnOffStyle())
                         }
                         if checkLoginItems, model.loginItemsFailed {
-                            NoticeRow(tag: "没有读到", text: "请在“自动化”里允许“去留”控制“System Events”，再重新扫描") {
-                                Button("打开系统设置") { openPrivacySettings("Privacy_Automation") }.buttonStyle(.wordLink)
+                            NoticeRow(tag: L("没有读到", "Not read"), text: L("请在“自动化”里允许“去留（KeepSome）”控制“System Events”，再重新扫描", "Allow KeepSome to control System Events under Automation, then scan again")) {
+                                Button(L("打开系统设置", "Open System Settings")) { openPrivacySettings("Privacy_Automation") }.buttonStyle(.wordLink)
                             }
                             .ruled()
                         }
                     }
-                    Block(title: "系统权限") {
-                        SettingRow("App 管理", "卸载其他开发者的应用时，macOS 可能要求先允许“去留”") {
-                            Button("打开系统设置") { openPrivacySettings("Privacy_AppBundles") }.buttonStyle(.block)
+                    Block(title: L("系统权限", "Permissions")) {
+                        SettingRow(L("App 管理", "App Management"), L("卸载其他开发者的应用时，macOS 可能要求先允许“去留（KeepSome）”", "macOS may ask you to allow KeepSome before it can uninstall other developers' apps")) {
+                            Button(L("打开系统设置", "Open System Settings")) { openPrivacySettings("Privacy_AppBundles") }.buttonStyle(.block)
                         }
                     }
                     kept
-                    Block(title: "本机记录") {
+                    Block(title: L("本机记录", "Local Records")) {
                         let exists = FileManager.default.fileExists(atPath: (Self.records as NSString).expandingTildeInPath)
-                        SettingRow("清理和自启的恢复信息", exists ? "只存在这台 Mac 上。删掉后，就不能在这里放回或恢复了" : "还没有记录。清理或停用自启之后才会有") {
-                            Button("在访达中显示") { revealInFinder(Self.records) }.buttonStyle(.block)
+                        SettingRow(L("清理和自启的恢复信息", "Restore information"), exists ? L("只存在这台 Mac 上。删掉后，就不能在这里放回或恢复了", "Stored only on this Mac. Without it, nothing can be put back or turned back on from here") : L("还没有记录。清理或停用自启之后才会有", "Nothing yet. It appears after you clean something up or turn off an autostart item")) {
+                            Button(L("在访达中显示", "Show in Finder")) { revealInFinder(Self.records) }.buttonStyle(.block)
                                 .disabled(!exists)
                         }
                     }
-                    Block(title: "关于") {
-                        fact("版本", version)
-                        if let rules = Self.rules { fact("规则库", "\(rules.tools.count) 个工具，更新于 \(rules.updated)") }
-                        fact("字体", Typeface.current.title)
-                        fact("许可证", "GPL-3.0")
+                    Block(title: L("关于", "About")) {
+                        fact(L("版本", "Version"), version)
+                        if let rules = Self.rules { fact(L("规则库", "Rule library"), L("\(rules.tools.count) 个工具，更新于 \(rules.updated)", "\(rules.tools.count) tools, updated \(rules.updated)")) }
+                        fact(L("字体", "Font"), Typeface.current.title)
+                        fact(L("许可证", "License"), "GPL-3.0")
                     }
                 }
                 .padding(.bottom, 28)
@@ -87,7 +81,7 @@ struct SettingsView: View {
     }
 
     private var header: some View {
-        Text(display: "设置", 56).accessibilityAddTraits(.isHeader)
+        Text(display: L("设置", "Settings"), 56).accessibilityAddTraits(.isHeader)
             .padding(.leading, -1).padding(.bottom, -5)
             .foregroundStyle(Color.chalk)
             .padding(.horizontal, 20).padding(.bottom, 12)
@@ -116,14 +110,14 @@ struct SettingsView: View {
 
     private var kept: some View {
         let items = keptItems
-        return Block(title: "已留下", count: items.isEmpty ? nil : items.count) {
+        return Block(title: L("已留下", "Kept"), count: items.isEmpty ? nil : items.count) {
             if items.isEmpty {
-                Text("在“去留建议”里选了“留下”的工具，会列在这里").copy().quiet().ruled()
+                Text(L("在“去留建议”里选了“留下”的工具，会列在这里", "Tools you chose to keep in Suggestions are listed here")).copy().quiet().ruled()
             }
             ForEach(items) { item in
                 SettingRow(item.name, item.reason) {
-                    Button("重新提醒") { model.remindAgain(item.id) }.buttonStyle(.block)
-                        .accessibilityLabel("重新提醒 \(item.name)")
+                    Button(L("重新提醒", "Suggest Again")) { model.remindAgain(item.id) }.buttonStyle(.block)
+                        .accessibilityLabel(L("重新提醒 \(item.name)", "Suggest \(item.name) again"))
                 }
             }
         }
@@ -133,7 +127,7 @@ struct SettingsView: View {
 
     private var version: String {
         let info = Bundle.main.infoDictionary
-        return "\(info?["CFBundleShortVersionString"] as? String ?? "—") (构建 \(info?["CFBundleVersion"] as? String ?? "—"))"
+        return L("\(info?["CFBundleShortVersionString"] as? String ?? "—") (构建 \(info?["CFBundleVersion"] as? String ?? "—"))", "\(info?["CFBundleShortVersionString"] as? String ?? "—") (build \(info?["CFBundleVersion"] as? String ?? "—"))")
     }
 
     private func fact(_ title: String, _ value: String) -> some View {

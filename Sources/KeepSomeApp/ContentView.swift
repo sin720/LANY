@@ -29,10 +29,8 @@ struct ContentView: View {
             if let report = model.report {
                 VStack(spacing: 0) {
                     Masthead(heading: PageHeading(model: model, report: report), height: layout.masthead(mastheadHeight))
-                    PaneDivider(title: "顶栏高度", edge: .top, size: layout.masthead(mastheadHeight)) {
+                    PaneDivider(title: L("顶栏高度", "Header Height"), edge: .top, size: layout.masthead(mastheadHeight)) {
                         mastheadHeight = layout.masthead($0)
-                    } reset: {
-                        mastheadHeight = Pane.masthead.standard
                     }
                     HStack(spacing: 0) {
                         if showSidebar {
@@ -41,10 +39,8 @@ struct ContentView: View {
                                 SettingsRow()
                             }
                             .frame(width: layout.sidebar(sidebarWidth, inspector: inspectorWidth))
-                            PaneDivider(title: "侧边栏宽度", edge: .leading, size: layout.sidebar(sidebarWidth, inspector: inspectorWidth)) {
+                            PaneDivider(title: L("侧边栏宽度", "Sidebar Width"), edge: .leading, size: layout.sidebar(sidebarWidth, inspector: inspectorWidth)) {
                                 sidebarWidth = layout.sidebar($0, inspector: inspectorWidth)
-                            } reset: {
-                                sidebarWidth = Pane.sidebar.standard
                             }
                         }
                         VStack(spacing: 0) {
@@ -54,10 +50,8 @@ struct ContentView: View {
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         if showInspector, let tool = model.selectedTool {
-                            PaneDivider(title: "详情栏宽度", edge: .trailing, size: layout.inspector(inspectorWidth)) {
+                            PaneDivider(title: L("详情栏宽度", "Details Width"), edge: .trailing, size: layout.inspector(inspectorWidth)) {
                                 inspectorWidth = layout.inspector($0)
-                            } reset: {
-                                inspectorWidth = Pane.inspector.standard
                             }
                             Inspector(tool: tool, names: model.ruleNames, isPlanning: model.isPlanning) { tool, mode in
                                 Task { await model.prepareCleanup(tool, mode: mode) }
@@ -67,9 +61,9 @@ struct ContentView: View {
                     }
                 }
             } else if let message = model.errorMessage {
-                Cover(title: "扫描失败", note: message) { Task { await rescan() } }
+                Cover(title: L("扫描失败", "Scan Failed"), note: message) { Task { await rescan() } }
             } else {
-                Cover(title: "正在扫描", note: "只读取应用和文件的信息，不联网，也不读取聊天内容")
+                Cover(title: L("正在扫描", "Scanning"), note: L("只读取应用和文件的信息，不联网，也不读取聊天内容", "Only reads information about apps and files\nNever goes online or reads your chats"))
             }
         }
         .background(Color.ground)
@@ -87,8 +81,8 @@ struct ContentView: View {
                 if case .finished = session.phase { Task { await rescan() } }
             }
         }
-        .alert("有内容没能放回", isPresented: Binding(get: { !model.putBackProblems.isEmpty }, set: { if !$0 { model.putBackProblems = [] } })) {
-            Button("好", role: .cancel) {}
+        .alert(L("有内容没能放回", "Some Items Were Not Put Back"), isPresented: Binding(get: { !model.putBackProblems.isEmpty }, set: { if !$0 { model.putBackProblems = [] } })) {
+            Button(L("好", "OK"), role: .cancel) {}
         } message: {
             Text(model.putBackProblems.joined(separator: "\n"))
         }
@@ -114,22 +108,22 @@ struct ContentView: View {
         HStack(alignment: .firstTextBaseline, spacing: 20) {
             SearchField(text: $model.search, requests: model.searchRequests)
             Menu {
-                Picker("闲置标准", selection: $idleDays) {
-                    ForEach(idleDayOptions, id: \.self) { Text("\($0) 天没用算闲置").tag($0) }
+                Picker(L("闲置标准", "Idle After"), selection: $idleDays) {
+                    ForEach(idleDayOptions, id: \.self) { Text(L("\($0) 天没用算闲置", "Idle after \($0) days")).tag($0) }
                 }
                 .pickerStyle(.inline)
             } label: {
-                Text("闲置：\(idleDays) 天")
+                Text(L("闲置：\(idleDays) 天", "Idle: \(idleDays) days"))
             }
             .menuStyle(.button).buttonStyle(.wordLink).menuIndicator(.hidden).fixedSize()
-            .help("超过多少天没打开算闲置")
-            Button(model.isScanning ? "正在扫描…" : "重新扫描") { Task { await rescan() } }
-                .buttonStyle(.word).disabled(model.isScanning).help("重新扫描（⌘R）")
+            .help(L("超过多少天没打开算闲置", "How many days without opening count as idle"))
+            Button(model.isScanning ? L("正在扫描…", "Scanning…") : L("重新扫描", "Scan Again")) { Task { await rescan() } }
+                .buttonStyle(.word).disabled(model.isScanning).help(L("重新扫描（⌘R）", "Scan Again (⌘R)"))
             if hasDetails {
-                Button(showInspector ? "收起详情" : "展开详情") { showInspector.toggle() }.buttonStyle(.word)
+                Button(showInspector ? L("收起详情", "Hide Details") : L("展开详情", "Show Details")) { showInspector.toggle() }.buttonStyle(.word)
             }
             // 平时入口在目录底部，目录隐藏时才放到这里。
-            if !showSidebar { SettingsButton(title: "设置").buttonStyle(.word).help("设置（⌘,）") }
+            if !showSidebar { SettingsButton(title: L("设置", "Settings")).buttonStyle(.word).help(L("设置（⌘,）", "Settings (⌘,)")) }
         }
         .padding(.horizontal, 20).frame(height: 42)
     }
@@ -148,29 +142,29 @@ struct PageHeading {
     var figures: [Figure] = []
 
     @MainActor init(model: AppModel, report: ScanReport) {
-        let review = Figure(title: "可以考虑清理", bytes: report.reviewBytes(keeping: model.keptAdvice))
+        let review = Figure(title: L("可以考虑清理", "Could Be Freed"), bytes: report.reviewBytes(keeping: model.keptAdvice))
         switch model.sidebar {
         case .advice:
-            title = "去留建议"
-            note = "只根据使用记录和官方公告给出，去还是留由你决定"
+            title = L("去留建议", "Suggestions")
+            note = L("只根据使用记录和官方公告给出，去还是留由你决定", "Based only on usage records and official notices\nWhat stays is up to you")
             figures = [review]
         case .autostart:
-            title = "开机自启"
-            note = "登录后自动打开，或在后台定期运行的项目。停用只关掉自启，不会卸载应用"
+            title = L("开机自启", "Autostart")
+            note = L("登录后自动打开，或在后台定期运行的项目。停用只关掉自启，不会卸载应用", "Opens at login or runs in the background\nTurning it off does not uninstall the app")
         case .history:
-            title = "清理记录"
-            note = "清空废纸篓之前，移走的内容都可以放回原处"
+            title = L("清理记录", "Cleanup Log")
+            note = L("清空废纸篓之前，移走的内容都可以放回原处", "Anything removed can be put back\nuntil you empty the Trash")
         case .unlisted:
-            title = "规则库未收录"
-            note = "名称或标识像 AI 工具，但规则库还不认识，所以没有统计"
+            title = L("规则库未收录", "Not in Library")
+            note = L("名称或标识像 AI 工具，但规则库还不认识，所以没有统计", "They look like AI tools\nbut the rule library doesn't know them yet\nso they are not counted")
         case .filter, nil:
             let filter = model.filter
             title = filter.title
             note = filter.explanation(idleDays: report.idleDays)
             switch filter {
-            case .all: figures = [review, Figure(title: "现在占用内存", bytes: report.memory(for: .all))]
-            case .running: figures = [Figure(title: "现在占用内存", bytes: report.memory(for: filter))]
-            default: figures = [Figure(title: "占用空间", bytes: report.bytes(for: filter))]
+            case .all: figures = [review, Figure(title: L("现在占用内存", "Memory in Use"), bytes: report.memory(for: .all))]
+            case .running: figures = [Figure(title: L("现在占用内存", "Memory in Use"), bytes: report.memory(for: filter))]
+            default: figures = [Figure(title: L("占用空间", "Disk Space"), bytes: report.bytes(for: filter))]
             }
         }
     }
@@ -244,7 +238,7 @@ struct Cover: View {
             Text(note).label(13).frame(maxWidth: 320, alignment: .trailing).multilineTextAlignment(.trailing)
                 .frame(maxWidth: .infinity, alignment: .trailing)
             Spacer()
-            if let retry { Button("重新扫描", action: retry).buttonStyle(.blockProminent).padding(.bottom, 12) }
+            if let retry { Button(L("重新扫描", "Scan Again"), action: retry).buttonStyle(.blockProminent).padding(.bottom, 12) }
             Text(display: title, 190).lineLimit(1).minimumScaleFactor(0.4).padding(.bottom, -190 * (Typeface.current.descent - 0.08))
         }
         .foregroundStyle(Color.chalk)
@@ -274,10 +268,10 @@ struct SearchField: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            TextField("搜索", text: $text, prompt: Text("搜索名称或用途").foregroundStyle(Color.quiet))
+            TextField(L("搜索", "Search"), text: $text, prompt: Text(L("搜索名称或用途", "Search")).foregroundStyle(Color.quiet))
                 .textFieldStyle(.plain).copy(13).focused($focused)
                 .onExitCommand { if text.isEmpty { focused = false } else { text = "" } }
-            if !text.isEmpty { Button("清除") { text = "" }.buttonStyle(.word) }
+            if !text.isEmpty { Button(L("清除", "Clear")) { text = "" }.buttonStyle(.word) }
         }
         .padding(.bottom, 5)
         .overlay(alignment: .bottom) { Rectangle().fill(focused ? Color.ink : .hairline).frame(height: focused ? 2 : 1) }
@@ -312,20 +306,20 @@ struct IndexColumn: View {
 
     private var groups: [Group] {
         [
-            Group(title: "总览", entries: [
+            Group(title: L("总览", "Overview"), entries: [
                 entry(.all),
-                Entry(item: .advice, title: "去留建议", count: report.advice().filter { !model.keptAdvice.contains($0.id) }.count),
+                Entry(item: .advice, title: L("去留建议", "Suggestions"), count: report.advice().filter { !model.keptAdvice.contains($0.id) }.count),
             ]),
-            Group(title: "值得看看", entries: [ToolFilter.idle, .leftover, .retired, .oldVersions].map(entry)),
-            Group(title: "后台", entries: [
+            Group(title: L("值得看看", "Worth a Look"), entries: [ToolFilter.idle, .leftover, .retired, .oldVersions].map(entry)),
+            Group(title: L("后台", "Background"), entries: [
                 entry(.running),
-                Entry(item: .autostart, title: "开机自启", count: report.autostartEntries.filter(\.item.isEffective).count),
+                Entry(item: .autostart, title: L("开机自启", "Autostart"), count: report.autostartEntries.filter(\.item.isEffective).count),
             ]),
-            Group(title: "用途", entries: ToolCategory.allCases.map { entry(.category($0)) }.filter { $0.count > 0 }),
-            Group(title: "其他", entries: [
+            Group(title: L("用途", "By Use"), entries: ToolCategory.allCases.map { entry(.category($0)) }.filter { $0.count > 0 }),
+            Group(title: L("其他", "Other"), entries: [
                 entry(.unknown),
-                Entry(item: .unlisted, title: "规则库未收录", count: report.unlistedApps.count),
-                Entry(item: .history, title: "清理记录", count: model.history.count),
+                Entry(item: .unlisted, title: L("规则库未收录", "Not in Library"), count: report.unlistedApps.count),
+                Entry(item: .history, title: L("清理记录", "Cleanup Log"), count: model.history.count),
             ]),
         ]
     }
@@ -359,7 +353,7 @@ struct IndexColumn: View {
                 scroll.scrollTo(next)
             }
         }
-        .accessibilityLabel("目录")
+        .accessibilityLabel(L("目录", "Sidebar"))
     }
 }
 
@@ -373,7 +367,7 @@ private struct SettingsRow: View {
             VStack(spacing: 0) {
                 Rule()
                 HStack(alignment: .firstTextBaseline, spacing: 0) {
-                    Text(display: "设置", 21)
+                    Text(display: L("设置", "Settings"), 21)
                     Spacer(minLength: 6)
                     Text("⌘,").copy(12).quiet()
                 }
@@ -384,7 +378,7 @@ private struct SettingsRow: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .accessibilityLabel("设置")
+        .accessibilityLabel(L("设置", "Settings"))
     }
 }
 
@@ -415,7 +409,7 @@ private struct IndexRow: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .accessibilityLabel("\(title)，\(count)")
+        .accessibilityLabel(L("\(title)，\(count)", "\(title), \(count)"))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
@@ -457,28 +451,28 @@ struct ToolTable: View {
 
         var title: String {
             switch self {
-            case .name: return "名称"
-            case .status: return "状态"
-            case .lastUsed: return "上次使用"
-            case .bytes: return "占用"
-            case .memory: return "内存"
-            case .autostart: return "自启"
+            case .name: return L("名称", "Name")
+            case .status: return L("状态", "Status")
+            case .lastUsed: return L("上次使用", "Last Used")
+            case .bytes: return L("占用", "Size")
+            case .memory: return L("内存", "Memory")
+            case .autostart: return L("自启", "Autostart")
             }
         }
         var width: CGFloat? {
             switch self {
             case .name: return nil
             case .status: return 72
-            case .lastUsed: return 76
+            case .lastUsed: return Language.current == .english ? 90 : 76
             case .bytes, .memory: return 78
-            case .autostart: return 44
+            case .autostart: return Language.current == .english ? 60 : 44
             }
         }
         /// 列表比这窄就不显示这一列，先保证名称看得清。收起的内容在详情栏里都有。
         var minimumListWidth: CGFloat {
             switch self {
-            case .memory, .autostart: return 560
-            case .lastUsed: return 460
+            case .memory, .autostart: return Language.current == .english ? 680 : 640
+            case .lastUsed: return Language.current == .english ? 480 : 460
             case .name, .status, .bytes: return 0
             }
         }
@@ -518,7 +512,7 @@ struct ToolTable: View {
                 header(columns)
                 if rows.isEmpty {
                     if model.search.isEmpty {
-                        EmptyNote(title: "这里没有内容", note: "没有符合条件的 AI 工具")
+                        EmptyNote(title: L("这里没有内容", "Nothing Here"), note: L("没有符合条件的 AI 工具", "No AI tools match"))
                     } else {
                         EmptyNote.search(model.search)
                     }
@@ -545,7 +539,7 @@ struct ToolTable: View {
                     .frame(height: 28).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("按\(column.title)排序")
+                .accessibilityLabel(L("按\(column.title)排序", "Sort by \(column.title)"))
                 .accessibilityAddTraits(sort == column ? .isSelected : [])
             }
         }
@@ -589,7 +583,7 @@ struct ToolTable: View {
 
     @ViewBuilder private func menu(_ tool: ToolReport) -> some View {
         if let path = tool.installs.first?.path ?? tool.paths.first?.path {
-            Button("在访达中显示") { revealInFinder(path) }
+            Button(L("在访达中显示", "Show in Finder")) { revealInFinder(path) }
             Divider()
             ForEach(tool.cleanupModes, id: \.self) { mode in
                 Button("\(mode.title)…") { Task { await model.prepareCleanup(tool, mode: mode) } }
@@ -636,17 +630,17 @@ private struct ToolLine: View {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) {
                     name
-                    if tool.matches(.retired) { Tag("官方已停用", size: 10) }
+                    if tool.matches(.retired) { Tag(L("官方已停用", "Discontinued"), size: 10) }
                 }
                 name
             }
             .help(tool.name)
         case .status: StatusLabel(status: tool.status)
         case .lastUsed:
-            if let used = tool.lastUsed { Text(Format.relative(used)).help(Format.day(used)) } else { Text("无记录").quiet() }
+            if let used = tool.lastUsed { Text(Format.relative(used)).help(Format.day(used)) } else { Text(L("无记录", "No record")).quiet() }
         case .bytes: Text(Format.bytes(row.bytes)).label(13)
         case .memory: if tool.memoryBytes == 0 { Text("—").quiet() } else { Text(Format.bytes(tool.memoryBytes)) }
-        case .autostart: if row.autostartCount == 0 { Text("—").quiet() } else { Text("\(row.autostartCount) 项") }
+        case .autostart: if row.autostartCount == 0 { Text("—").quiet() } else { Text(L("\(row.autostartCount) 项", "\(row.autostartCount)")) }
         }
     }
 }
@@ -659,7 +653,7 @@ struct UnlistedView: View {
         let query = search.trimmingCharacters(in: .whitespaces)
         let shown = apps.filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) || $0.bundleId.localizedCaseInsensitiveContains(query) }
         if apps.isEmpty {
-            EmptyNote(title: "都认识", note: "没有发现规则库之外的 AI 工具")
+            EmptyNote(title: L("都认识", "All Known"), note: L("没有发现规则库之外的 AI 工具", "No AI tools were found outside the rule library"))
         } else if shown.isEmpty {
             EmptyNote.search(search)
         } else {
@@ -672,7 +666,7 @@ struct UnlistedView: View {
                                 Text(app.bundleId).copy(12).quiet().textSelection(.enabled)
                             }
                             Spacer()
-                            Button("在访达中显示") { revealInFinder(app.path) }.buttonStyle(.wordLink)
+                            Button(L("在访达中显示", "Show in Finder")) { revealInFinder(app.path) }.buttonStyle(.wordLink)
                         }
                         .ruled()
                     }

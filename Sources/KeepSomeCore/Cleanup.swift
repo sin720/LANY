@@ -7,8 +7,8 @@ public enum CleanupError: LocalizedError, Equatable {
 
     public var errorDescription: String? {
         switch self {
-        case .stillRunning: return "它还在运行。请先退出，再继续。"
-        case .historyUnreadable: return "清理记录文件已损坏。为了保证能放回原处，没有执行任何清理。"
+        case .stillRunning: return L("它还在运行。请先退出，再继续。", "It is still running. Quit it first, then continue.")
+        case .historyUnreadable: return L("清理记录文件已损坏。为了保证能放回原处，没有执行任何清理。", "The cleanup log file is damaged. Nothing was cleaned up, because it could not have been put back.")
         }
     }
 }
@@ -113,7 +113,7 @@ public struct CleanupExecutor: Sendable {
         for item in ordered {
             var failure: String?
             if programFailed, stage(item) == 2 {
-                failure = "程序没有卸载成功，所以保留"
+                failure = L("程序没有卸载成功，所以保留", "Kept, because the program itself was not uninstalled")
             } else {
                 do { try perform(item, plan: plan, record: &record) } catch { failure = Self.explain(error, item: item) }
                 if failure != nil, item.isMainProgram, !programFailed {
@@ -123,7 +123,7 @@ public struct CleanupExecutor: Sendable {
                     results = results.map { result in
                         guard undone.contains(result.id) else { return result }
                         return CleanupResult(id: result.id, title: result.title, location: result.location, bytes: result.bytes,
-                                             failure: "程序没有卸载成功，已恢复原样")
+                                             failure: L("程序没有卸载成功，已恢复原样", "Put back, because the program itself was not uninstalled"))
                     }
                 }
                 if !record.isEmpty { try? save([record] + past) }
@@ -160,12 +160,12 @@ public struct CleanupExecutor: Sendable {
         case .trash(let path):
             try trash(path, item: item, owner: plan.toolId, record: &record)
         case .agent(let label, let path):
-            guard AutostartManager.isSafeLabel(label) else { throw Refused(reason: "服务名称不规范，请手动处理") }
+            guard AutostartManager.isSafeLabel(label) else { throw Refused(reason: L("服务名称不规范，请手动处理", "The service name is unusual. Please handle it yourself")) }
             let target = "gui/\(getuid())/\(label)"
             let wasLoaded = isLoaded(target)
             if wasLoaded {
                 _ = system.autostart.launchctl(["bootout", target])
-                guard wait({ !isLoaded(target) }) else { throw Refused(reason: "后台服务没能停止") }
+                guard wait({ !isLoaded(target) }) else { throw Refused(reason: L("后台服务没能停止", "The background service could not be stopped")) }
             }
             do {
                 try trash(path, item: item, owner: plan.toolId, record: &record)
@@ -176,7 +176,7 @@ public struct CleanupExecutor: Sendable {
         case .loginItem(let path):
             system.autostart.removeLoginItem(path)
             guard wait({ system.autostart.loginItems()?.contains { $0.path == path } == false }) else {
-                throw Refused(reason: "macOS 不允许其他应用移除它。如果卸载后还在，请到系统设置的“登录项与扩展”里关闭")
+                throw Refused(reason: L("macOS 不允许其他应用移除它。如果卸载后还在，请到系统设置的“登录项与扩展”里关闭", "macOS does not let other apps remove it. If it is still there after uninstalling, turn it off in System Settings › Login Items & Extensions"))
             }
             record.loginItems.append(path)
         case .homebrew(let name, let isCask, let prefix):
@@ -187,7 +187,7 @@ public struct CleanupExecutor: Sendable {
             ])
             let folder = "\(prefix)/\(isCask ? "Caskroom" : "Cellar")/\(name)"
             guard result.status == 0, FileIdentity(folder) == nil else { throw Refused(reason: Self.commandFailure("Homebrew", result.output)) }
-            record.permanent.append("\(item.title)（Homebrew：\(name)）")
+            record.permanent.append("Homebrew: \(name)")
         case .npm(let name, let prefix):
             // npm 不一定装在同一个前缀下，按 PATH 查找。
             let result = system.run("/usr/bin/env", ["npm", "uninstall", "--global", "--prefix", prefix, name], [
@@ -196,18 +196,18 @@ public struct CleanupExecutor: Sendable {
             guard result.status == 0, FileIdentity("\(prefix)/lib/node_modules/\(name)") == nil else {
                 throw Refused(reason: Self.commandFailure("npm", result.output))
             }
-            record.permanent.append("\(item.title)（npm：\(name)）")
+            record.permanent.append("npm: \(name)")
         }
     }
 
     private func trash(_ path: String, item: CleanupItem, owner: String, record: inout CleanupRecord) throws {
         // 预览之后情况可能变化，动手前重新检查一遍。
-        guard let now = FileIdentity(path) else { throw Refused(reason: "已经不存在") }
-        guard now == item.identity else { throw Refused(reason: "预览之后发生了变化，请重新扫描") }
+        guard let now = FileIdentity(path) else { throw Refused(reason: L("已经不存在", "It no longer exists")) }
+        guard now == item.identity else { throw Refused(reason: L("预览之后发生了变化，请重新扫描", "It changed after the preview. Please scan again")) }
         if let reason = PathGuard(home: home, rules: rules).reasonToBlock(path, owner: owner, allowsLink: now.isLink) {
             throw Refused(reason: reason)
         }
-        if system.processes().contains(where: { $0.path == path || $0.path.hasPrefix(path + "/") }) { throw Refused(reason: "正在使用") }
+        if system.processes().contains(where: { $0.path == path || $0.path.hasPrefix(path + "/") }) { throw Refused(reason: L("正在使用", "It is in use")) }
         let trashed = try system.trash(path)
         record.entries.append(.init(original: path, trashed: trashed, bytes: item.bytes, inode: now.inode))
     }
@@ -225,14 +225,14 @@ public struct CleanupExecutor: Sendable {
     private static func explain(_ error: Error, item: CleanupItem) -> String {
         if let refused = error as? Refused { return refused.reason }
         if item.location.hasSuffix(".app") {
-            return "macOS 没有允许。请在“系统设置 › 隐私与安全性 › App 管理”里允许“去留”，或在访达里手动移除"
+            return L("macOS 没有允许。请在“系统设置 › 隐私与安全性 › App 管理”里允许“去留”，或在访达里手动移除", "macOS did not allow it. Allow KeepSome in System Settings › Privacy & Security › App Management, or remove it yourself in Finder")
         }
         return error.localizedDescription
     }
 
     private static func commandFailure(_ name: String, _ output: String) -> String {
         let last = output.split(separator: "\n").last { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
-        return "\(name) 没有卸载成功" + (last.map { "：\($0)" } ?? "")
+        return L("\(name) 没有卸载成功", "\(name) could not uninstall it") + (last.map { L("：\($0)", ": \($0)") } ?? "")
     }
 
     // MARK: - 记录与放回原处
@@ -256,7 +256,7 @@ public struct CleanupExecutor: Sendable {
         for entry in records[index].entries.reversed() {
             do { try restore(entry) } catch {
                 let name = entry.original.hasPrefix(home + "/") ? "~" + entry.original.dropFirst(home.count) : entry.original
-                problems.append("\(name)：" + ((error as? Refused)?.reason ?? "没能移回，请在访达的废纸篓里手动放回"))
+                problems.append(L("\(name)：", "\(name): ") + ((error as? Refused)?.reason ?? L("没能移回，请在访达的废纸篓里手动放回", "Could not be moved back. Please put it back from the Trash in Finder")))
                 remaining.insert(entry, at: 0)
             }
         }
@@ -272,11 +272,11 @@ public struct CleanupExecutor: Sendable {
     }
 
     private func restore(_ entry: CleanupRecord.Entry) throws {
-        if FileIdentity(entry.original) != nil { throw Refused(reason: "原来的位置已经有内容，没有覆盖") }
+        if FileIdentity(entry.original) != nil { throw Refused(reason: L("原来的位置已经有内容，没有覆盖", "There is already something in the original place, and it was not overwritten")) }
         guard let found = FileIdentity(entry.trashed) else {
-            throw Refused(reason: errno == ENOENT ? "已经不在废纸篓里" : "没能读取废纸篓，请在访达的废纸篓里手动放回")
+            throw Refused(reason: errno == ENOENT ? L("已经不在废纸篓里", "It is no longer in the Trash") : L("没能读取废纸篓，请在访达的废纸篓里手动放回", "Could not read the Trash. Please put it back from the Trash in Finder"))
         }
-        guard found.inode == entry.inode else { throw Refused(reason: "废纸篓里的同名文件不是原来那个，没有放回") }
+        guard found.inode == entry.inode else { throw Refused(reason: L("废纸篓里的同名文件不是原来那个，没有放回", "The file with this name in the Trash is not the original one, so it was not put back")) }
         try FileManager.default.createDirectory(
             atPath: (entry.original as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
         try system.move(entry.trashed, entry.original)

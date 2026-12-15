@@ -9,10 +9,10 @@ struct AdviceView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 22) {
-                tab("建议", .advice)
-                tab("同类比较", .comparison)
+                tab(L("建议", "Suggestions"), .advice)
+                tab(L("同类比较", "Compare"), .comparison)
                 Spacer(minLength: 12)
-                if model.advicePage == .comparison { Text("用途相近的放在一起，最近用过的排在前面").copy(12).quiet().lineLimit(1) }
+                if model.advicePage == .comparison { Text(L("用途相近的放在一起，最近用过的排在前面", "Grouped by use, most recently used first")).copy(12).quiet().lineLimit(1) }
             }
             .padding(.horizontal, 20).frame(height: 46)
             Rule()
@@ -44,7 +44,7 @@ struct AdviceView: View {
         let kept = all.filter { model.keptAdvice.contains($0.id) }
         if all.isEmpty {
             if model.search.isEmpty {
-                EmptyNote(title: "没有需要处理的", note: "没有找到闲置、停用或残留的 AI 工具")
+                EmptyNote(title: L("没有需要处理的", "Nothing to Do"), note: L("没有找到闲置、停用或残留的 AI 工具", "No idle, discontinued or leftover AI tools were found"))
             } else {
                 EmptyNote.search(model.search)
             }
@@ -60,13 +60,13 @@ struct AdviceView: View {
                         }
                     }
                     if !kept.isEmpty {
-                        Block(title: "你决定留下的", count: kept.count, note: "不计入可以考虑清理的空间。如果情况有变，比如官方宣布停用，会再次提醒。", size: 28) {
+                        Block(title: L("你决定留下的", "You Chose to Keep"), count: kept.count, note: L("不计入可以考虑清理的空间。如果情况有变，比如官方宣布停用，会再次提醒。", "Not counted as space you could free. If something changes, such as the maker discontinuing it, it will be suggested again."), size: 28) {
                             ForEach(kept) { item in
                                 HStack(alignment: .firstTextBaseline, spacing: 14) {
                                     Text(display: item.tool.name, 18)
                                     Text(item.reason.title).copy(12).quiet()
                                     Spacer()
-                                    Button("重新考虑") { model.setKept(item, false) }.buttonStyle(.wordLink)
+                                    Button(L("重新考虑", "Reconsider")) { model.setKept(item, false) }.buttonStyle(.wordLink)
                                     Text(Format.bytes(item.bytes)).copy().monospacedDigit()
                                 }
                                 .ruled()
@@ -83,7 +83,7 @@ struct AdviceView: View {
         let groups = report.comparisons.filter { $0.tools.contains(where: matchesSearch) }
         if groups.isEmpty {
             if model.search.isEmpty {
-                EmptyNote(title: "没有可以比较的", note: "每种用途最多只装了一个工具")
+                EmptyNote(title: L("没有可以比较的", "Nothing to Compare"), note: L("每种用途最多只装了一个工具", "You have no more than one tool for each use"))
             } else {
                 EmptyNote.search(model.search)
             }
@@ -93,22 +93,22 @@ struct AdviceView: View {
                     ForEach(groups) { group in
                         Block(title: group.title, count: group.tools.count, size: 28) {
                             line(bar: true) {
-                                Text("名称")
-                            } status: { Text("状态") } used: { Text("上次使用") } memory: { Text("内存") } size: { Text("占用") } action: { Text("") }
+                                Text(L("名称", "Name"))
+                            } status: { Text(L("状态", "Status")) } used: { Text(L("上次使用", "Last Used")) } memory: { Text(L("内存", "Memory")) } size: { Text(L("占用", "Size")) } action: { Text("") }
                             ForEach(group.tools) { tool in
                                 line {
                                     Text(display: tool.name, 18)
                                 } status: {
                                     StatusLabel(status: tool.status)
                                 } used: {
-                                    if let used = tool.lastUsed { Text(Format.relative(used)).help(Format.day(used)) } else { Text("无记录").quiet() }
+                                    if let used = tool.lastUsed { Text(Format.relative(used)).help(Format.day(used)) } else { Text(L("无记录", "No record")).quiet() }
                                 } memory: {
                                     Text(Format.bytes(tool.memoryBytes))
                                 } size: {
                                     Text(Format.bytes(tool.exclusiveBytes)).label(13)
                                 } action: {
-                                    Button("卸载…") { Task { await model.prepareCleanup(tool, mode: .uninstall) } }
-                                        .buttonStyle(.wordLink).disabled(model.isPlanning).accessibilityLabel("卸载 \(tool.name)")
+                                    Button(L("卸载…", "Uninstall…")) { Task { await model.prepareCleanup(tool, mode: .uninstall) } }
+                                        .buttonStyle(.wordLink).disabled(model.isPlanning).accessibilityLabel(L("卸载 \(tool.name)", "Uninstall \(tool.name)"))
                                 }
                                 Rule(light: true)
                             }
@@ -127,10 +127,10 @@ struct AdviceView: View {
         HStack(spacing: 14) {
             name().frame(maxWidth: .infinity, alignment: .leading)
             status().frame(width: 72, alignment: .leading)
-            used().frame(width: 78, alignment: .leading)
+            used().frame(width: Language.current == .english ? 90 : 78, alignment: .leading)
             memory().frame(width: 78, alignment: .trailing)
             size().frame(width: 78, alignment: .trailing)
-            action().frame(width: 52, alignment: .trailing)
+            action().frame(width: Language.current == .english ? 76 : 52, alignment: .trailing)
         }
         .font(bar ? .display(12) : .text(13))
         .monospacedDigit().lineLimit(1)
@@ -158,10 +158,10 @@ private struct AdviceRow: View {
                 Text(figure: Format.bytes(advice.bytes), 24)
                 HStack(spacing: 14) {
                     if advice.reason == .retired, let source = advice.tool.retirement?.source, let url = URL(string: source) {
-                        Link("查看来源", destination: url).buttonStyle(.wordLink)
+                        Link(L("查看来源", "Source"), destination: url).buttonStyle(.wordLink)
                     }
-                    Button("留下") { model.setKept(advice, true) }.buttonStyle(.block)
-                        .help("不再提醒，情况有变时会重新出现").accessibilityLabel("留下 \(advice.tool.name)")
+                    Button(L("留下", "Keep")) { model.setKept(advice, true) }.buttonStyle(.block)
+                        .help(L("不再提醒，情况有变时会重新出现", "Stop suggesting it unless something changes")).accessibilityLabel(L("留下 \(advice.tool.name)", "Keep \(advice.tool.name)"))
                     Button("\(advice.reason.cleanupMode.title)…") {
                         Task { await model.prepareCleanup(advice.tool, mode: advice.reason.cleanupMode) }
                     }

@@ -11,10 +11,10 @@ public struct Advice: Identifiable, Sendable {
 
         public var title: String {
             switch self {
-            case .retired: return "官方已停用"
-            case .leftover: return "疑似残留"
-            case .idle: return "很久没用"
-            case .oldVersions: return "旧版本"
+            case .retired: return L("官方已停用", "Discontinued")
+            case .leftover: return L("疑似残留", "Leftovers")
+            case .idle: return L("很久没用", "Not Used Lately")
+            case .oldVersions: return L("旧版本", "Old Versions")
             }
         }
         public var cleanupMode: CleanupMode {
@@ -56,7 +56,7 @@ extension ToolReport {
     /// 编程类太宽，有窗口的和纯命令行的分开比较。
     var comparisonTitle: String {
         guard category == .coding else { return category.title }
-        return installs.contains { $0.kind == .app } ? "编程应用" : "编程命令行工具"
+        return installs.contains { $0.kind == .app } ? L("编程应用", "Coding Apps") : L("编程命令行工具", "Coding Command-Line Tools")
     }
 }
 
@@ -90,29 +90,29 @@ extension ScanReport {
         switch reason {
         case .retired:
             guard let retirement = tool.retirement else { break }
-            lines.append("\(retirement.since)：\(retirement.note)")
+            lines.append(L("\(retirement.since)：\(retirement.note)", "\(retirement.since): \(retirement.note)"))
             for id in retirement.replacedBy {
                 let installed = tools.contains { $0.id == id && $0.isInstalled }
-                lines.append("后继产品 \(names[id] ?? id) \(installed ? "已经装在这台 Mac 上" : "还没有安装")。")
+                lines.append(L("后继产品 \(names[id] ?? id) \(installed ? "已经装在这台 Mac 上" : "还没有安装")。", "Its successor, \(names[id] ?? id), \(installed ? "is already on this Mac" : "is not installed yet")."))
             }
-            if tool.status == .active { lines.append("你近期还在用，卸载前请先迁移需要的数据。") }
+            if tool.status == .active { lines.append(L("你近期还在用，卸载前请先迁移需要的数据。", "You used it recently. Move any data you need before uninstalling.")) }
         case .leftover:
-            lines.append("没有找到应用或命令，但数据还在。如果应用在外置硬盘上，请先连接再扫描。")
-            if !tool.brokenLinks.isEmpty { lines.append("还留着失效的命令：\(tool.brokenLinks.joined(separator: "、"))。") }
+            lines.append(L("没有找到应用或命令，但数据还在。如果应用在外置硬盘上，请先连接再扫描。", "The app or command is gone, but its data is still here. If the app is on an external drive, connect it and scan again."))
+            if !tool.brokenLinks.isEmpty { lines.append(L("还留着失效的命令：\(tool.brokenLinks.joined(separator: "、"))。", "Broken command still in place: \(tool.brokenLinks.joined(separator: ", ")).")) }
         case .idle:
             if let used = tool.lastUsed {
                 let days = Calendar.current.dateComponents([.day], from: used, to: generatedAt).day ?? 0
-                lines.append("已经 \(days) 天没有打开，没有在运行。")
+                lines.append(L("已经 \(days) 天没有打开，没有在运行。", "Not opened for \(plural(days, "day")), and not running."))
             }
             let used = tools.filter { $0.id != tool.id && $0.status == .active && $0.isInstalled && $0.comparisonTitle == tool.comparisonTitle }
                 .sorted { ($0.lastUsed ?? .distantPast) > ($1.lastUsed ?? .distantPast) }.map(\.name)
             if !used.isEmpty {
-                lines.append("同类里近期在用：\(used.prefix(3).joined(separator: "、"))\(used.count > 3 ? " 等 \(used.count) 个" : "")。")
+                lines.append(L("同类里近期在用：\(used.prefix(3).joined(separator: "、"))\(used.count > 3 ? " 等 \(used.count) 个" : "")。", "Similar tools you use: \(used.prefix(3).joined(separator: ", "))\(used.count > 3 ? " and \(used.count - 3) more" : "")."))
             }
         case .oldVersions:
-            lines.append("更新后留下 \(tool.oldVersions.count) 个旧版本，清理后不影响正在用的版本。")
+            lines.append(L("更新后留下 \(tool.oldVersions.count) 个旧版本，清理后不影响正在用的版本。", "Updates left \(plural(tool.oldVersions.count, "old version")) behind. Cleaning up does not affect the version you use."))
         }
-        if reason != .oldVersions, tool.runningProcesses > 0 { lines.append("现在正在运行，卸载前需要先退出。") }
+        if reason != .oldVersions, tool.runningProcesses > 0 { lines.append(L("现在正在运行，卸载前需要先退出。", "It is running now. Quit it before uninstalling.")) }
         return lines
     }
 }

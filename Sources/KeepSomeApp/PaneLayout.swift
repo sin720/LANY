@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // 主窗口各栏的尺寸：可以拖动，记住上次的位置；窗口变小时自动让位，变大后恢复。
 import AppKit
+import KeepSomeCore
 import SwiftUI
 
 enum Pane: String {
@@ -18,7 +19,7 @@ enum Pane: String {
     var range: ClosedRange<Double> {
         switch self {
         case .masthead: return 96...320
-        case .sidebar: return 216...420  // 下限刚好放得下“使用情况未知”
+        case .sidebar: return (Language.current == .english ? 240 : 216)...420  // 下限刚好放得下最长的一项
         case .inspector: return 280...520
         }
     }
@@ -55,7 +56,6 @@ struct PaneDivider: View {
     let edge: Edge
     let size: Double
     let resize: (Double) -> Void
-    let reset: () -> Void
 
     var body: some View {
         let vertical = edge != .top
@@ -64,7 +64,7 @@ struct PaneDivider: View {
             if vertical { Rule(vertical: true) } else { Color.clear.frame(height: 0) }
         }
         .overlay {
-            DividerHandle(title: title, edge: edge, size: size, resize: resize, reset: reset)
+            DividerHandle(title: title, edge: edge, size: size, resize: resize)
                 .frame(width: vertical ? 9 : nil, height: vertical ? nil : 9)
         }
         .zIndex(1)
@@ -76,11 +76,10 @@ private struct DividerHandle: NSViewRepresentable {
     let edge: PaneDivider.Edge
     let size: Double
     let resize: (Double) -> Void
-    let reset: () -> Void
 
     func makeNSView(context: Context) -> Handle {
         let view = Handle()
-        view.toolTip = "拖动调整，双击恢复默认"
+        view.toolTip = L("拖动调整", "Drag to resize")
         view.setAccessibilityElement(true)
         view.setAccessibilityRole(.splitter)
         view.setAccessibilityLabel(title)
@@ -91,7 +90,6 @@ private struct DividerHandle: NSViewRepresentable {
         view.edge = edge
         view.size = size
         view.resize = resize
-        view.reset = reset
         view.setAccessibilityValue(Int(size.rounded()))
     }
 
@@ -99,21 +97,13 @@ private struct DividerHandle: NSViewRepresentable {
         var edge = PaneDivider.Edge.leading
         var size = 0.0
         var resize: (Double) -> Void = { _ in }
-        var reset: () -> Void = {}
         private var start: (point: NSPoint, size: Double)?
 
         override var mouseDownCanMoveWindow: Bool { false }
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
         override func resetCursorRects() { addCursorRect(bounds, cursor: edge == .top ? .resizeUpDown : .resizeLeftRight) }
 
-        override func mouseDown(with event: NSEvent) {
-            if event.clickCount == 2 {
-                start = nil
-                reset()
-            } else {
-                start = (event.locationInWindow, size)
-            }
-        }
+        override func mouseDown(with event: NSEvent) { start = (event.locationInWindow, size) }
         override func mouseDragged(with event: NSEvent) {
             guard let start else { return }
             let now = event.locationInWindow

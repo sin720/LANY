@@ -2,11 +2,13 @@
 // 界面统一用 OPPO Sans，中文和西文都是它。
 // 它的授权不允许另外提供下载渠道，所以不随应用附带，只用这台 Mac 上装好的；没有装就用系统字体。
 import AppKit
+import KeepSomeCore
 import SwiftUI
 
 struct Typeface {
     /// 写在设置的“关于”里，方便确认用的是哪个版本。
-    let title: String
+    private let version: String?
+    var title: String { version.map { "OPPO Sans \($0)" } ?? L("系统字体，没有找到 OPPO Sans", "System font (OPPO Sans not found)") }
     let bold: String
     let regular: String
     /// 基线以下的高度，以字号为单位。不同版本差很多，对齐时要用。
@@ -16,10 +18,10 @@ struct Typeface {
     /// 西文字身比一般字体宽出来的部分，大字要多收这么多。1.0 版明显偏宽，3.0 起正常。
     let latinSlack: CGFloat
 
-    static let current = installed() ?? Typeface(title: "系统字体，没有找到 OPPO Sans", bold: "HelveticaNeue-Bold", regular: "HelveticaNeue")
+    static let current = installed() ?? Typeface(version: nil, bold: "HelveticaNeue-Bold", regular: "HelveticaNeue")
 
-    private init(title: String, bold: String, regular: String) {
-        self.title = title
+    private init(version: String?, bold: String, regular: String) {
+        self.version = version
         self.bold = bold
         self.regular = regular
         let font = NSFont(name: bold, size: 1000)
@@ -48,7 +50,7 @@ struct Typeface {
                 guard let bold = pick("Bold", 9), let regular = pick("Regular", 5), let font = NSFont(name: bold, size: 12) else { return nil }
                 let text = CTFontCopyName(font, kCTFontVersionNameKey) as String? ?? ""
                 let number = String(text.drop { !$0.isNumber }.prefix { $0.isNumber || $0 == "." })
-                return (Double(number) ?? 0, Typeface(title: "OPPO Sans \(number)", bold: bold, regular: regular))
+                return (Double(number) ?? 0, Typeface(version: number, bold: bold, regular: regular))
             }
         return found.max { $0.version < $1.version }?.face
     }

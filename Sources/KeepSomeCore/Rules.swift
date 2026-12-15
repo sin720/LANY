@@ -8,14 +8,14 @@ public enum ToolCategory: String, Codable, CaseIterable, Sendable {
 
     public var title: String {
         switch self {
-        case .coding: return "编程"
-        case .chat: return "聊天助手"
-        case .browser: return "AI 浏览器"
-        case .voice: return "语音与输入"
-        case .media: return "图像与视频"
-        case .translation: return "翻译"
-        case .localModel: return "本地模型"
-        case .automation: return "自动化"
+        case .coding: return L("编程", "Coding")
+        case .chat: return L("聊天助手", "Chat")
+        case .browser: return L("AI 浏览器", "AI Browsers")
+        case .voice: return L("语音与输入", "Voice & Input")
+        case .media: return L("图像与视频", "Image & Video")
+        case .translation: return L("翻译", "Translation")
+        case .localModel: return L("本地模型", "Local Models")
+        case .automation: return L("自动化", "Automation")
         }
     }
 }
@@ -58,6 +58,7 @@ public struct ToolRule: Codable, Sendable {
         public var replacedBy: [String]
         public var note: String
         public var source: String
+        public var noteEn: String? = nil
     }
 
     public var id: String
@@ -75,6 +76,16 @@ public struct ToolRule: Codable, Sendable {
     public var versionStores: [VersionStore]
     public var staleFiles: [StaleFile]
     public var retirement: Retirement?
+    /// 名称里有中文时，英文界面用这个。
+    public var nameEn: String? = nil
+
+    func localized() -> ToolRule {
+        guard Language.current == .english else { return self }
+        var rule = self
+        rule.name = nameEn ?? name
+        if let note = retirement?.noteEn { rule.retirement?.note = note }
+        return rule
+    }
 }
 
 public struct RuleLibrary: Codable, Sendable {
@@ -94,7 +105,9 @@ public struct RuleLibrary: Codable, Sendable {
     }
 
     public static func load(from url: URL) throws -> RuleLibrary {
-        try JSONDecoder().decode(RuleLibrary.self, from: Data(contentsOf: url))
+        var library = try JSONDecoder().decode(RuleLibrary.self, from: Data(contentsOf: url))
+        library.tools = library.tools.map { $0.localized() }
+        return library
     }
 
     /// 返回规则库中的问题；空数组表示通过。
@@ -105,17 +118,17 @@ public struct RuleLibrary: Codable, Sendable {
         let ids = Set(tools.map(\.id))
 
         for tool in tools {
-            func fail(_ message: String) { problems.append("\(tool.id)：\(message)") }
+            func fail(_ message: String) { problems.append(L("\(tool.id)：\(message)", "\(tool.id): \(message)")) }
 
-            if !seen.insert(tool.id).inserted { fail("id 重复") }
+            if !seen.insert(tool.id).inserted { fail(L("id 重复", "duplicate id")) }
             if tool.kind == .tool, tool.bundleIds.isEmpty, tool.executables.isEmpty {
-                fail("没有任何可识别的标识")
+                fail(L("没有任何可识别的标识", "nothing to identify it by"))
             }
             if tool.source != "local-install", !tool.source.hasPrefix("https://") {
-                fail("source 必须是 https 链接或 local-install")
+                fail(L("source 必须是 https 链接或 local-install", "source must be an https link or local-install"))
             }
             for bundle in tool.bundleIds.map({ $0.lowercased() }) {
-                if let owner = bundleOwners[bundle] { fail("应用标识 \(bundle) 已被 \(owner) 使用") }
+                if let owner = bundleOwners[bundle] { fail(L("应用标识 \(bundle) 已被 \(owner) 使用", "bundle id \(bundle) is already used by \(owner)")) }
                 bundleOwners[bundle] = tool.id
             }
             let paths = tool.dataPaths.map(\.path) + tool.versionStores.flatMap { [$0.path, $0.currentLink] }
@@ -124,23 +137,26 @@ public struct RuleLibrary: Codable, Sendable {
                 let parts = path.split(separator: "/")
                 // 至少要在个人目录下具体到某个工具，避免把公共目录当成工具数据。
                 if !path.hasPrefix("~/") || parts.contains("..") || path.contains("*") {
-                    fail("路径必须是 ~/ 开头的具体路径：\(path)")
+                    fail(L("路径必须是 ~/ 开头的具体路径：\(path)", "path must be a specific path starting with ~/: \(path)"))
                 }
                 if path.hasPrefix("~/Library/Containers") || path.hasPrefix("~/Library/Group Containers") {
-                    fail("不读取其他应用的沙盒目录：\(path)")
+                    fail(L("不读取其他应用的沙盒目录：\(path)", "sandbox folders of other apps are off limits: \(path)"))
                 }
             }
             for data in tool.dataPaths {
                 let trimmed = data.path.hasSuffix("/") ? String(data.path.dropLast()) : data.path
-                if PathGuard.tooBroad.contains(trimmed) { fail("数据目录范围过大：\(data.path)") }
+                if PathGuard.tooBroad.contains(trimmed) { fail(L("数据目录范围过大：\(data.path)", "data folder is too broad: \(data.path)")) }
                 for other in data.sharedWith where !ids.contains(other) || other == tool.id {
-                    fail("sharedWith 引用无效：\(other)")
+                    fail(L("sharedWith 引用无效：\(other)", "invalid sharedWith reference: \(other)"))
                 }
             }
+            func needsEnglish(_ text: String) -> Bool { text.range(of: #"\p{Han}"#, options: .regularExpression) != nil }
+            if needsEnglish(tool.name), tool.nameEn == nil { fail(L("名称里有中文，要写 nameEn", "the name is Chinese and needs nameEn")) }
             if let retirement = tool.retirement {
-                if !retirement.source.hasPrefix("https://") { fail("停用信息必须附来源链接") }
+                if needsEnglish(retirement.note), retirement.noteEn == nil { fail(L("停用说明要写 noteEn", "the retirement note needs noteEn")) }
+                if !retirement.source.hasPrefix("https://") { fail(L("停用信息必须附来源链接", "retirement needs a source link")) }
                 for other in retirement.replacedBy where !ids.contains(other) || other == tool.id {
-                    fail("replacedBy 引用无效：\(other)")
+                    fail(L("replacedBy 引用无效：\(other)", "invalid replacedBy reference: \(other)"))
                 }
             }
         }
@@ -154,7 +170,7 @@ public struct RuleLibrary: Codable, Sendable {
             for owner in owners {
                 let missing = Set(owners.map(\.id)).subtracting([owner.id]).subtracting(owner.shared)
                 if !missing.isEmpty {
-                    problems.append("\(owner.id)：\(path) 还被 \(missing.sorted().joined(separator: "、")) 使用，但没有写进 sharedWith")
+                    problems.append(L("\(owner.id)：\(path) 还被 \(missing.sorted().joined(separator: "、")) 使用，但没有写进 sharedWith", "\(owner.id): \(path) is also used by \(missing.sorted().joined(separator: ", ")), which sharedWith does not list"))
                 }
             }
         }
