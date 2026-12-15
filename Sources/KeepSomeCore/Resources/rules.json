@@ -1,0 +1,2178 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-13",
+  "tools": [
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "category": "coding",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/claude-code",
+      "bundleIds": [],
+      "executables": [
+        {
+          "name": "claude",
+          "mustResolveTo": []
+        }
+      ],
+      "packages": {
+        "cask": [
+          "claude-code"
+        ],
+        "brew": [],
+        "npm": [
+          "@anthropic-ai/claude-code"
+        ]
+      },
+      "dataPaths": [
+        {
+          "path": "~/.claude",
+          "kind": "data",
+          "sharedWith": [
+            "claude-desktop"
+          ]
+        },
+        {
+          "path": "~/.local/share/claude",
+          "kind": "runtime",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/claude-cli-nodejs",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [
+        {
+          "path": "~/.local/share/claude/versions",
+          "currentLink": "~/.local/bin/claude"
+        }
+      ],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "codex-cli",
+      "name": "Codex CLI",
+      "category": "coding",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/codex",
+      "bundleIds": [],
+      "executables": [
+        {
+          "name": "codex",
+          "mustResolveTo": []
+        }
+      ],
+      "packages": {
+        "cask": [
+          "codex"
+        ],
+        "brew": [],
+        "npm": [
+          "@openai/codex"
+        ]
+      },
+      "dataPaths": [
+        {
+          "path": "~/.codex",
+          "kind": "data",
+          "sharedWith": [
+            "chatgpt"
+          ]
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "gemini-cli",
+      "name": "Gemini CLI",
+      "category": "coding",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/formula/gemini-cli",
+      "bundleIds": [],
+      "executables": [
+        {
+          "name": "gemini",
+          "mustResolveTo": []
+        }
+      ],
+      "packages": {
+        "cask": [],
+        "brew": [
+          "gemini-cli"
+        ],
+        "npm": [
+          "@google/gemini-cli"
+        ]
+      },
+      "dataPaths": [
+        {
+          "path": "~/.gemini",
+          "kind": "data",
+          "sharedWith": [
+            "antigravity",
+            "antigravity-ide",
+            "antigravity-cli"
+          ]
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": {
+        "since": "2026-06-18",
+        "replacedBy": [
+          "antigravity-cli"
+        ],
+        "note": "个人用户已转到 Antigravity CLI；企业版和 API 密钥用户仍可使用。",
+        "source": "https://geminicli.com/docs/changelogs/"
+      }
+    },
+    {
+      "id": "antigravity-cli",
+      "name": "Antigravity CLI",
+      "category": "coding",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/antigravity-cli",
+      "bundleIds": [],
+      "executables": [
+        {
+          "name": "agy",
+          "mustResolveTo": []
+        }
+      ],
+      "packages": {
+        "cask": [
+          "antigravity-cli"
+        ],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/.gemini/antigravity-cli",
+          "kind": "data",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [
+        {
+          "directory": "~/.local/bin",
+          "prefix": "agy.",
+          "suffix": ".old"
+        }
+      ],
+      "retirement": null
+    },
+    {
+      "id": "antigravity",
+      "name": "Antigravity",
+      "category": "coding",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/antigravity",
+      "bundleIds": [
+        "com.google.antigravity"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [
+          "antigravity"
+        ],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/.antigravity",
+          "kind": "data",
+          "sharedWith": [
+            "antigravity-ide"
+          ]
+        },
+        {
+          "path": "~/.gemini/antigravity",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Application Support/Antigravity",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/com.google.antigravity",
+          "kind": "cache",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/com.google.antigravity.ShipIt",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "antigravity-ide",
+      "name": "Antigravity IDE",
+      "category": "coding",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/antigravity-ide",
+      "bundleIds": [
+        "com.google.antigravity-ide"
+      ],
+      "executables": [
+        {
+          "name": "agy-ide",
+          "mustResolveTo": []
+        }
+      ],
+      "packages": {
+        "cask": [
+          "antigravity-ide"
+        ],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/.antigravity-ide",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/.antigravity-ide-server",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/.gemini/antigravity-ide",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Application Support/Antigravity IDE",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/com.google.antigravity-ide",
+          "kind": "cache",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/com.google.antigravity-ide.ShipIt",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "category": "coding",
+      "kind": "tool",
+      "source": "local-install",
+      "bundleIds": [
+        "com.todesktop.230313mzl4w4u92"
+      ],
+      "executables": [
+        {
+          "name": "cursor",
+          "mustResolveTo": [
+            "Cursor.app"
+          ]
+        }
+      ],
+      "packages": {
+        "cask": [],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/.cursor",
+          "kind": "data",
+          "sharedWith": [
+            "cursor-cli"
+          ]
+        },
+        {
+          "path": "~/Library/Application Support/Cursor",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/com.todesktop.230313mzl4w4u92",
+          "kind": "cache",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/com.todesktop.230313mzl4w4u92.ShipIt",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [
+        "com.todesktop.230313mzl4w4u92"
+      ],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "cursor-cli",
+      "name": "Cursor CLI",
+      "category": "coding",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/cursor-cli",
+      "bundleIds": [],
+      "executables": [
+        {
+          "name": "cursor-agent",
+          "mustResolveTo": []
+        }
+      ],
+      "packages": {
+        "cask": [
+          "cursor-cli"
+        ],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/.local/share/cursor-agent",
+          "kind": "runtime",
+          "sharedWith": []
+        },
+        {
+          "path": "~/.config/cursor-agent",
+          "kind": "config",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [
+        {
+          "path": "~/.local/share/cursor-agent/versions",
+          "currentLink": "~/.local/bin/cursor-agent"
+        }
+      ],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode",
+      "category": "coding",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/opencode-desktop",
+      "bundleIds": [
+        "ai.opencode.desktop"
+      ],
+      "executables": [
+        {
+          "name": "opencode",
+          "mustResolveTo": []
+        }
+      ],
+      "packages": {
+        "cask": [
+          "opencode-desktop"
+        ],
+        "brew": [
+          "opencode"
+        ],
+        "npm": [
+          "opencode-ai"
+        ]
+      },
+      "dataPaths": [
+        {
+          "path": "~/.config/opencode",
+          "kind": "config",
+          "sharedWith": []
+        },
+        {
+          "path": "~/.local/share/opencode",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Application Support/ai.opencode.desktop",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/ai.opencode.desktop",
+          "kind": "cache",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/@opencode-aidesktop-updater",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "copilot-cli",
+      "name": "GitHub Copilot CLI",
+      "category": "coding",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/copilot-cli",
+      "bundleIds": [],
+      "executables": [
+        {
+          "name": "copilot",
+          "mustResolveTo": [
+            "github",
+            "copilot-cli"
+          ]
+        }
+      ],
+      "packages": {
+        "cask": [
+          "copilot-cli"
+        ],
+        "brew": [],
+        "npm": [
+          "@github/copilot"
+        ]
+      },
+      "dataPaths": [
+        {
+          "path": "~/.copilot",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/copilot",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "qwen-code",
+      "name": "Qwen Code",
+      "category": "coding",
+      "kind": "tool",
+      "source": "https://www.npmjs.com/package/@qwen-code/qwen-code",
+      "bundleIds": [],
+      "executables": [
+        {
+          "name": "qwen",
+          "mustResolveTo": [
+            "qwen-code"
+          ]
+        }
+      ],
+      "packages": {
+        "cask": [],
+        "brew": [
+          "qwen-code"
+        ],
+        "npm": [
+          "@qwen-code/qwen-code"
+        ]
+      },
+      "dataPaths": [
+        {
+          "path": "~/.qwen",
+          "kind": "data",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "crush",
+      "name": "Crush",
+      "category": "coding",
+      "kind": "tool",
+      "source": "https://www.npmjs.com/package/@charmland/crush",
+      "bundleIds": [],
+      "executables": [
+        {
+          "name": "crush",
+          "mustResolveTo": [
+            "charmland",
+            "/crush/"
+          ]
+        }
+      ],
+      "packages": {
+        "cask": [],
+        "brew": [],
+        "npm": [
+          "@charmland/crush"
+        ]
+      },
+      "dataPaths": [],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "amp",
+      "name": "Amp",
+      "category": "coding",
+      "kind": "tool",
+      "source": "https://www.npmjs.com/package/@sourcegraph/amp",
+      "bundleIds": [],
+      "executables": [
+        {
+          "name": "amp",
+          "mustResolveTo": [
+            "sourcegraph",
+            "ampcode"
+          ]
+        }
+      ],
+      "packages": {
+        "cask": [],
+        "brew": [],
+        "npm": [
+          "@sourcegraph/amp"
+        ]
+      },
+      "dataPaths": [],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "auggie",
+      "name": "Auggie",
+      "category": "coding",
+      "kind": "tool",
+      "source": "https://www.npmjs.com/package/@augmentcode/auggie",
+      "bundleIds": [],
+      "executables": [
+        {
+          "name": "auggie",
+          "mustResolveTo": []
+        }
+      ],
+      "packages": {
+        "cask": [],
+        "brew": [],
+        "npm": [
+          "@augmentcode/auggie"
+        ]
+      },
+      "dataPaths": [
+        {
+          "path": "~/.augment",
+          "kind": "data",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "cline-cli",
+      "name": "Cline CLI",
+      "category": "coding",
+      "kind": "tool",
+      "source": "https://www.npmjs.com/package/cline",
+      "bundleIds": [],
+      "executables": [
+        {
+          "name": "cline",
+          "mustResolveTo": [
+            "node_modules/cline"
+          ]
+        }
+      ],
+      "packages": {
+        "cask": [],
+        "brew": [],
+        "npm": [
+          "cline"
+        ]
+      },
+      "dataPaths": [
+        {
+          "path": "~/.cline",
+          "kind": "data",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "aider",
+      "name": "Aider",
+      "category": "coding",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/formula/aider",
+      "bundleIds": [],
+      "executables": [
+        {
+          "name": "aider",
+          "mustResolveTo": []
+        }
+      ],
+      "packages": {
+        "cask": [],
+        "brew": [
+          "aider"
+        ],
+        "npm": []
+      },
+      "dataPaths": [],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "kiro",
+      "name": "Kiro",
+      "category": "coding",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/kiro",
+      "bundleIds": [
+        "dev.kiro.desktop"
+      ],
+      "executables": [
+        {
+          "name": "kiro",
+          "mustResolveTo": []
+        }
+      ],
+      "packages": {
+        "cask": [
+          "kiro"
+        ],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/.kiro",
+          "kind": "data",
+          "sharedWith": [
+            "kiro-cli"
+          ]
+        },
+        {
+          "path": "~/Library/Application Support/Kiro",
+          "kind": "data",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "kiro-cli",
+      "name": "Kiro CLI",
+      "category": "coding",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/kiro-cli",
+      "bundleIds": [],
+      "executables": [
+        {
+          "name": "kiro-cli",
+          "mustResolveTo": []
+        }
+      ],
+      "packages": {
+        "cask": [
+          "kiro-cli"
+        ],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/.kiro",
+          "kind": "data",
+          "sharedWith": [
+            "kiro"
+          ]
+        },
+        {
+          "path": "~/Library/Application Support/kiro-cli",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/dev.kiro.cli",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [
+        "com.amazon.codewhisperer.launcher"
+      ],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "trae",
+      "name": "Trae",
+      "category": "coding",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/trae",
+      "bundleIds": [
+        "com.trae.app"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [
+          "trae"
+        ],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/.trae",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Application Support/Trae",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/com.trae.app",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [
+        "com.trae.ShipIt"
+      ],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "orca",
+      "name": "Orca",
+      "category": "coding",
+      "kind": "tool",
+      "source": "local-install",
+      "bundleIds": [
+        "com.stablyai.orca"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/.orca",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Application Support/orca",
+          "kind": "data",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "paseo",
+      "name": "Paseo",
+      "category": "coding",
+      "kind": "tool",
+      "source": "local-install",
+      "bundleIds": [
+        "sh.paseo.desktop"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/.paseo",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Application Support/Paseo",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/sh.paseo.desktop",
+          "kind": "cache",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/@getpaseodesktop-updater",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "deepseek-harness",
+      "name": "DeepSeek Harness",
+      "category": "coding",
+      "kind": "tool",
+      "source": "local-install",
+      "bundleIds": [
+        "com.deepseek.dsh"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/.dsh",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Application Support/@deepseek-ai",
+          "kind": "data",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "category": "chat",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/chatgpt",
+      "bundleIds": [
+        "com.openai.codex"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [
+          "chatgpt"
+        ],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/.codex",
+          "kind": "data",
+          "sharedWith": [
+            "codex-cli"
+          ]
+        },
+        {
+          "path": "~/Library/Application Support/Codex",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Application Support/com.openai.codex",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Application Support/OpenAI/Codex",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/Codex",
+          "kind": "cache",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/com.openai.codex",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "chatgpt-classic",
+      "name": "ChatGPT Classic（旧版）",
+      "category": "chat",
+      "kind": "tool",
+      "source": "local-install",
+      "bundleIds": [
+        "com.openai.chat"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/Library/Application Support/com.openai.chat",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/com.openai.chat",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "claude-desktop",
+      "name": "Claude",
+      "category": "chat",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/claude",
+      "bundleIds": [
+        "com.anthropic.claudefordesktop"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [
+          "claude"
+        ],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/.claude",
+          "kind": "data",
+          "sharedWith": [
+            "claude-code"
+          ]
+        },
+        {
+          "path": "~/Library/Application Support/Claude",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/com.anthropic.claudefordesktop",
+          "kind": "cache",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/com.anthropic.claudefordesktop.ShipIt",
+          "kind": "cache",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Logs/Claude",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "gemini-desktop",
+      "name": "Gemini",
+      "category": "chat",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/google-gemini",
+      "bundleIds": [
+        "com.google.GeminiMacOS"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [
+          "google-gemini"
+        ],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/Library/Application Support/com.google.GeminiMacOS",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Application Support/com.google.GeminiMacOS.launcher",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/com.google.GeminiMacOS",
+          "kind": "cache",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/com.google.GeminiMacOS.launcher",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "grok-bot",
+      "name": "Grok Bot",
+      "category": "chat",
+      "kind": "tool",
+      "source": "local-install",
+      "bundleIds": [
+        "com.anysphere.sand"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/.grokbot",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Application Support/Grok Bot",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Application Support/grok-bot-computer-use",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/com.anysphere.sand",
+          "kind": "cache",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/com.anysphere.sand.ShipIt",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "perplexity",
+      "name": "Perplexity",
+      "category": "chat",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/perplexity",
+      "bundleIds": [
+        "ai.perplexity.macv3"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [
+          "perplexity"
+        ],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/Library/Application Support/ai.perplexity.macv3",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/ai.perplexity.macv3",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "poe",
+      "name": "Poe",
+      "category": "chat",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/poe",
+      "bundleIds": [
+        "com.quora.poe.electron"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [
+          "poe"
+        ],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/Library/Application Support/Poe",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Application Support/poe-electron",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/com.quora.poe.electron",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "doubao",
+      "name": "豆包",
+      "category": "chat",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/doubao",
+      "bundleIds": [
+        "com.bot.pc.doubao"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [
+          "doubao"
+        ],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/Library/Application Support/Doubao",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/com.bot.pc.doubao",
+          "kind": "cache",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/Doubao",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "ima",
+      "name": "ima.copilot",
+      "category": "chat",
+      "kind": "tool",
+      "source": "local-install",
+      "bundleIds": [
+        "com.tencent.imamac"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/Library/Application Support/com.tencent.imamac",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/com.tencent.imamac",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "cherry-studio",
+      "name": "Cherry Studio",
+      "category": "chat",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/cherry-studio",
+      "bundleIds": [
+        "com.kangfenmao.CherryStudio"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [
+          "cherry-studio"
+        ],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/Library/Application Support/CherryStudio",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/cherrystudio-updater",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "chatbox",
+      "name": "Chatbox",
+      "category": "chat",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/chatbox",
+      "bundleIds": [
+        "xyz.chatboxapp.app"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [
+          "chatbox"
+        ],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/Library/Application Support/xyz.chatboxapp.app",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/xyz.chatboxapp.app",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "chatgpt-atlas",
+      "name": "ChatGPT Atlas",
+      "category": "browser",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/chatgpt-atlas",
+      "bundleIds": [
+        "com.openai.atlas"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [
+          "chatgpt-atlas"
+        ],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/Library/Application Support/com.openai.atlas",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Application Support/OpenAI/ChatGPT Atlas",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/com.openai.atlas",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [
+        "com.openai.atlas.update-helper"
+      ],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": {
+        "since": "2026-08-09",
+        "replacedBy": [
+          "chatgpt"
+        ],
+        "note": "已停止服务，浏览功能并入 ChatGPT 桌面应用。书签等浏览数据不会自动迁移。",
+        "source": "https://formulae.brew.sh/cask/chatgpt-atlas"
+      }
+    },
+    {
+      "id": "comet",
+      "name": "Comet",
+      "category": "browser",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/comet",
+      "bundleIds": [
+        "ai.perplexity.comet"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [
+          "comet"
+        ],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/Library/Application Support/Comet",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Application Support/ai.perplexity.comet",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Application Support/Perplexity/CometUpdater",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/Comet",
+          "kind": "cache",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/ai.perplexity.comet",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [
+        "ai.perplexity.CometUpdater"
+      ],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "dia",
+      "name": "Dia",
+      "category": "browser",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/thebrowsercompany-dia",
+      "bundleIds": [
+        "company.thebrowser.dia"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [
+          "thebrowsercompany-dia"
+        ],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/Library/Application Support/Dia",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/company.thebrowser.dia",
+          "kind": "cache",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/Dia",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "ego-lite",
+      "name": "ego lite",
+      "category": "browser",
+      "kind": "tool",
+      "source": "local-install",
+      "bundleIds": [
+        "com.citrolabs.ego.lite"
+      ],
+      "executables": [
+        {
+          "name": "ego-browser",
+          "mustResolveTo": []
+        }
+      ],
+      "packages": {
+        "cask": [],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/.ego-browser",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/.local/share/ego",
+          "kind": "runtime",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Application Support/Citro Labs",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/com.citrolabs.EgoUpdater",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [
+        "com.citrolabs."
+      ],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "doubao-ime",
+      "name": "豆包输入法",
+      "category": "voice",
+      "kind": "tool",
+      "source": "local-install",
+      "bundleIds": [
+        "com.bytedance.inputmethod.doubaoime"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/Library/Application Support/DoubaoIme",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/com.bytedance.inputmethod.doubaoime",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "superwhisper",
+      "name": "superwhisper",
+      "category": "voice",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/superwhisper",
+      "bundleIds": [
+        "com.superduper.superwhisper"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [
+          "superwhisper"
+        ],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/Library/Application Support/superwhisper",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/com.superduper.superwhisper",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "macwhisper",
+      "name": "MacWhisper",
+      "category": "voice",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/macwhisper",
+      "bundleIds": [
+        "com.goodsnooze.MacWhisper"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [
+          "macwhisper"
+        ],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/Library/Application Support/com.goodsnooze.MacWhisper",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Application Support/MacWhisper",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/com.goodsnooze.MacWhisper",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "wispr-flow",
+      "name": "Wispr Flow",
+      "category": "voice",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/wispr-flow",
+      "bundleIds": [
+        "com.electron.wispr-flow"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [
+          "wispr-flow"
+        ],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/Library/Application Support/Wispr Flow",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/com.electron.wispr-flow",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "granola",
+      "name": "Granola",
+      "category": "voice",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/granola",
+      "bundleIds": [
+        "com.granola.app"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [
+          "granola"
+        ],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/Library/Application Support/Granola",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/com.granola.app",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "topaz-video-ai",
+      "name": "Topaz Video AI",
+      "category": "media",
+      "kind": "tool",
+      "source": "local-install",
+      "bundleIds": [
+        "com.topazlabs.Topaz-Video-AI"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/Library/Application Support/Topaz Labs LLC/Topaz Video AI",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/com.topazlabs.Topaz-Video-AI",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "magicpath",
+      "name": "MagicPath",
+      "category": "media",
+      "kind": "tool",
+      "source": "local-install",
+      "bundleIds": [
+        "ai.magicpath.desktop"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/Library/Application Support/MagicPath",
+          "kind": "data",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "draw-things",
+      "name": "Draw Things",
+      "category": "media",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/draw-things",
+      "bundleIds": [
+        "com.liuliu.draw-things"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [
+          "draw-things"
+        ],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "openai-translator",
+      "name": "OpenAI Translator",
+      "category": "translation",
+      "kind": "tool",
+      "source": "local-install",
+      "bundleIds": [
+        "xyz.yetone.apps.openai-translator"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/Library/Application Support/xyz.yetone.apps.openai-translator",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/xyz.yetone.apps.openai-translator",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama",
+      "category": "local-model",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/ollama-app",
+      "bundleIds": [
+        "com.electron.ollama"
+      ],
+      "executables": [
+        {
+          "name": "ollama",
+          "mustResolveTo": []
+        }
+      ],
+      "packages": {
+        "cask": [
+          "ollama-app"
+        ],
+        "brew": [
+          "ollama"
+        ],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/.ollama",
+          "kind": "models",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Application Support/Ollama",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/com.electron.ollama",
+          "kind": "cache",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/com.electron.ollama.ShipIt",
+          "kind": "cache",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/ollama",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [
+        "com.ollama.ollama"
+      ],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "lm-studio",
+      "name": "LM Studio",
+      "category": "local-model",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/lm-studio",
+      "bundleIds": [
+        "ai.elementlabs.lmstudio"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [
+          "lm-studio"
+        ],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/.lmstudio",
+          "kind": "models",
+          "sharedWith": []
+        },
+        {
+          "path": "~/.cache/lm-studio",
+          "kind": "models",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Application Support/LM Studio",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/ai.elementlabs.lmstudio",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "jan",
+      "name": "Jan",
+      "category": "local-model",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/jan",
+      "bundleIds": [
+        "jan.ai.app"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [
+          "jan"
+        ],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/Library/Application Support/Jan",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Application Support/jan.ai.app",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/jan.ai.app",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "msty",
+      "name": "Msty（旧版）",
+      "category": "local-model",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/msty",
+      "bundleIds": [
+        "app.msty.app"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [
+          "msty"
+        ],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/Library/Application Support/Msty",
+          "kind": "data",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": {
+        "since": "2026-01-02",
+        "replacedBy": [],
+        "note": "已停止维护，官方后继产品是 Msty Studio。",
+        "source": "https://formulae.brew.sh/cask/msty"
+      }
+    },
+    {
+      "id": "huggingface-cache",
+      "name": "Hugging Face 模型缓存",
+      "category": "local-model",
+      "kind": "store",
+      "source": "https://huggingface.co/docs/huggingface_hub/guides/manage-cache",
+      "bundleIds": [],
+      "executables": [],
+      "packages": {
+        "cask": [],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/.cache/huggingface",
+          "kind": "models",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "cua-driver",
+      "name": "CuaDriver",
+      "category": "automation",
+      "kind": "tool",
+      "source": "local-install",
+      "bundleIds": [
+        "com.trycua.driver"
+      ],
+      "executables": [
+        {
+          "name": "cua-driver",
+          "mustResolveTo": []
+        }
+      ],
+      "packages": {
+        "cask": [],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/.cua-driver",
+          "kind": "data",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "cue",
+      "name": "Cue",
+      "category": "automation",
+      "kind": "tool",
+      "source": "local-install",
+      "bundleIds": [
+        "ai.manus.agents"
+      ],
+      "executables": [],
+      "packages": {
+        "cask": [],
+        "brew": [],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/Library/Application Support/Cue",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/ai.manus.agents",
+          "kind": "cache",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/ai.manus.agents.ShipIt",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "goose",
+      "name": "Goose",
+      "category": "automation",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/block-goose",
+      "bundleIds": [
+        "com.electron.goose"
+      ],
+      "executables": [
+        {
+          "name": "goose",
+          "mustResolveTo": [
+            "block-goose",
+            "Goose.app"
+          ]
+        }
+      ],
+      "packages": {
+        "cask": [
+          "block-goose"
+        ],
+        "brew": [
+          "block-goose-cli"
+        ],
+        "npm": []
+      },
+      "dataPaths": [
+        {
+          "path": "~/Library/Application Support/Goose",
+          "kind": "data",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    },
+    {
+      "id": "openclaw",
+      "name": "OpenClaw",
+      "category": "automation",
+      "kind": "tool",
+      "source": "https://formulae.brew.sh/cask/openclaw",
+      "bundleIds": [
+        "ai.openclaw.mac"
+      ],
+      "executables": [
+        {
+          "name": "openclaw",
+          "mustResolveTo": []
+        }
+      ],
+      "packages": {
+        "cask": [
+          "openclaw"
+        ],
+        "brew": [],
+        "npm": [
+          "openclaw"
+        ]
+      },
+      "dataPaths": [
+        {
+          "path": "~/.openclaw",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Application Support/OpenClaw",
+          "kind": "data",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/ai.openclaw.mac",
+          "kind": "cache",
+          "sharedWith": []
+        },
+        {
+          "path": "~/Library/Caches/openclaw",
+          "kind": "cache",
+          "sharedWith": []
+        }
+      ],
+      "launchLabels": [
+        "ai.openclaw."
+      ],
+      "versionStores": [],
+      "staleFiles": [],
+      "retirement": null
+    }
+  ]
+}
