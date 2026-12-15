@@ -25,25 +25,21 @@ struct AutostartView: View {
         let disabled = entries { $0.disabled == true }
         let broken = entries { $0.disabled != true && !$0.isEffective }
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text("开机自启").font(.title2.weight(.semibold))
-                Text("登录后自动打开，或在后台定期运行的项目。关掉开关只停用自启，不会卸载应用。").foregroundStyle(.secondary)
-            }
-            .padding(.horizontal, 20).padding(.vertical, 14)
             notice
-            Divider()
-            List {
-                section("会自动启动", active)
-                section("已停用", disabled)
-                section("启动程序已不在", broken)
-            }
-            .overlay {
-                if active.isEmpty, disabled.isEmpty, broken.isEmpty {
-                    if model.search.isEmpty {
-                        ContentUnavailableView("没有找到自启项", systemImage: "checkmark.circle", description: Text("已收录的 AI 工具都没有设置自启"))
-                    } else {
-                        ContentUnavailableView.search(text: model.search)
+            if active.isEmpty, disabled.isEmpty, broken.isEmpty {
+                if model.search.isEmpty {
+                    EmptyNote(title: "没有找到自启项", note: "已收录的 AI 工具都没有设置自启")
+                } else {
+                    EmptyNote.search(model.search)
+                }
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        section("会自动启动", active)
+                        section("已停用", disabled)
+                        section("启动程序已不在", broken)
                     }
+                    .padding(.bottom, 32)
                 }
             }
         }
@@ -71,45 +67,40 @@ struct AutostartView: View {
 
     @ViewBuilder private var notice: some View {
         if model.loginItemsFailed {
-            noticeRow(AutostartError.loginItemsUnreadable.localizedDescription) { EmptyView() }
+            noticeRow("没有读到", AutostartError.loginItemsUnreadable.localizedDescription) { EmptyView() }
         } else if !checkLoginItems {
-            noticeRow("目前只包含后台服务，还没有检查登录项。macOS 会请你授权。") {
-                Button("检查登录项") { checkLoginItems = true }
+            noticeRow("还没检查登录项", "目前只包含后台服务。检查时 macOS 会请你授权。") {
+                Button("检查登录项") { checkLoginItems = true }.buttonStyle(.block)
             }
         }
     }
 
-    private func noticeRow(_ text: String, @ViewBuilder action: () -> some View) -> some View {
-        HStack {
-            Label(text, systemImage: "info.circle").foregroundStyle(.secondary)
-            Spacer()
-            action()
+    private func noticeRow(_ tag: String, _ text: String, @ViewBuilder action: () -> some View) -> some View {
+        VStack(spacing: 0) {
+            NoticeRow(tag: tag, text: text, action: action).padding(.horizontal, 20).padding(.vertical, 10)
+            Rule()
         }
-        .padding(.horizontal, 20).padding(.bottom, 12)
     }
 
     @ViewBuilder private func section(_ title: String, _ entries: [AutostartEntry]) -> some View {
         if !entries.isEmpty {
-            Section(title) { ForEach(entries) { row($0) } }
+            Block(title: "(\(entries.count)) \(title)", size: 28) { ForEach(entries) { row($0) } }
         }
     }
 
     private func row(_ entry: AutostartEntry) -> some View {
-        HStack(spacing: 12) {
-            ToolIcon(tool: entry.tool, size: 32)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(entry.tool.name)
-                Text([entry.item.kindTitle, entry.item.schedule].compactMap { $0 }.joined(separator: "，"))
-                    .foregroundStyle(.secondary)
+        HStack(spacing: 24) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(entry.tool.name).display(24)
+                Text([entry.item.kindTitle, entry.item.schedule].compactMap { $0 }.joined(separator: "，")).copy()
                 if entry.item.label != entry.tool.name {
-                    Text(entry.item.label).font(.callout).foregroundStyle(.secondary)
-                        .lineLimit(1).truncationMode(.middle).textSelection(.enabled)
+                    Text(entry.item.label).copy(12).quiet().lineLimit(1).truncationMode(.middle).textSelection(.enabled)
                 }
             }
             Spacer(minLength: 12)
             control(entry)
         }
-        .padding(.vertical, 6)
+        .ruled(vertical: 13)
         .contextMenu {
             if let path = entry.item.path { Button("在访达中显示") { revealInFinder(path) } }
         }
@@ -117,18 +108,18 @@ struct AutostartView: View {
 
     @ViewBuilder private func control(_ entry: AutostartEntry) -> some View {
         if model.changingEntry == entry.id {
-            ProgressView().controlSize(.small)
+            Text("正在处理…").copy().quiet()
         } else if entry.item.programExists == false {
-            Text("不会启动").foregroundStyle(.secondary)
+            Text("不会启动").copy().quiet()
         } else if manager.canManage(entry.item) {
             Toggle("自启", isOn: Binding(
                 get: { entry.item.disabled != true },
                 set: { on in if on { change(entry, enable: true) } else { model.pendingDisable = entry } }))
-                .toggleStyle(.switch).labelsHidden()
+                .toggleStyle(OnOffStyle())
                 .disabled(model.changingEntry != nil || model.isScanning)
                 .accessibilityLabel("\(entry.tool.name) 自启：\(entry.item.label)")
         } else {
-            Button("在系统设置中管理", action: openLoginItemsSettings).help("这一项需要管理员权限")
+            Button("在系统设置中管理", action: openLoginItemsSettings).buttonStyle(.wordLink).help("这一项需要管理员权限")
         }
     }
 

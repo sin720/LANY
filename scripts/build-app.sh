@@ -13,7 +13,7 @@ NAME="KeepSome"
 DISPLAY_NAME="去留"
 BUNDLE_ID="${BUNDLE_ID:-local.keepsome.app}"
 VERSION="1.0.0"
-BUILD="5"
+BUILD="7"
 SIGN_IDENTITY="${SIGN_IDENTITY:--}"
 APP="dist/$NAME.app"
 
@@ -25,7 +25,7 @@ BIN="$(swift build "${BUILD_ARGS[@]}" --show-bin-path)"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN/KeepSomeApp" "$APP/Contents/MacOS/KeepSomeApp"
-cp Sources/KeepSomeCore/Resources/rules.json LICENSE Assets/AppIcon.icns "$APP/Contents/Resources/"
+cp Sources/KeepSomeCore/Resources/rules.json LICENSE Assets/AppIcon.icns Assets/Hide.jpg "$APP/Contents/Resources/"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

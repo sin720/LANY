@@ -17,19 +17,6 @@ extension ToolFilter {
         }
     }
 
-    var symbol: String {
-        switch self {
-        case .all: return "square.grid.2x2"
-        case .idle: return "moon.zzz"
-        case .leftover: return "shippingbox"
-        case .retired: return "exclamationmark.triangle"
-        case .oldVersions: return "clock.arrow.circlepath"
-        case .running: return "bolt"
-        case .unknown: return "questionmark.circle"
-        case .category(let value): return value.symbol
-        }
-    }
-
     /// 标题下的一句说明，让人不看文档也知道这一组是什么。
     func explanation(idleDays: Int) -> String {
         switch self {
@@ -61,14 +48,8 @@ extension ToolCategory {
 }
 
 extension UsageStatus {
-    var color: Color {
-        switch self {
-        case .active: return .green
-        case .idle: return .orange
-        case .leftover: return .red
-        case .unknown, .store: return .secondary
-        }
-    }
+    /// 需要你看一眼的状态，用记号笔标出来。
+    var needsAttention: Bool { self == .idle || self == .leftover }
     /// 排序时把需要处理的放在前面。
     var rank: Int {
         switch self {
@@ -182,10 +163,10 @@ struct StatusLabel: View {
     let status: UsageStatus
 
     var body: some View {
-        HStack(spacing: 6) {
-            Circle().fill(status.color).frame(width: 7, height: 7)
-            Text(status.title)
+        if status.needsAttention {
+            Tag(status.title)
+        } else {
+            Text(status.title).copy(12)
         }
-        .accessibilityElement(children: .combine)
     }
 }

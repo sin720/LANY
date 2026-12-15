@@ -11,6 +11,8 @@ enum SidebarItem: Hashable {
     case unlisted
 }
 
+enum AdvicePage: Hashable { case advice, comparison }
+
 @MainActor @Observable
 final class AppModel {
     private(set) var report: ScanReport?
@@ -21,7 +23,10 @@ final class AppModel {
 
     var sidebar: SidebarItem? = .filter(.all)
     var search = ""
+    /// 每加一次，搜索框就获得一次焦点。
+    var searchRequests = 0
     var selection: ToolReport.ID?
+    var advicePage = AdvicePage.advice
 
     /// 等待用户确认停用的项目。
     var pendingDisable: AutostartEntry?

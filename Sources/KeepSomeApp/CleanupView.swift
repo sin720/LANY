@@ -50,32 +50,39 @@ struct CleanupSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            Divider()
+            Rule()
             switch session.phase {
             case .review: review
             case .working:
-                ProgressView("正在处理，请不要退出…").frame(maxWidth: .infinity, maxHeight: .infinity)
+                EmptyNote(title: "正在处理", note: "请不要退出，完成后会列出结果")
             case .finished(let results): CleanupResultView(results: results, plan: session.plan)
             }
-            Divider()
+            Rule()
             footer
         }
-        .frame(width: 620, height: 580)
+        .frame(width: 660, height: 620)
+        .background(Color.ground).foregroundStyle(Color.ink).tint(.ink)
         .interactiveDismissDisabled()
     }
 
     private var header: some View {
-        HStack(spacing: 12) {
-            ToolIcon(tool: session.tool, size: 40)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("\(session.plan.mode.title)：\(session.plan.toolName)").font(.title3.weight(.semibold))
+        HStack(alignment: .bottom, spacing: 20) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(session.plan.mode.title)
+                Text(session.plan.toolName).lineLimit(1).minimumScaleFactor(0.5)
+            }
+            .display(40).accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            VStack(alignment: .trailing, spacing: 8) {
+                ToolIcon(tool: session.tool, size: 36)
                 if case .review = session.phase {
-                    Text("只处理勾选的内容。除了特别注明的，都会移到废纸篓。").foregroundStyle(.secondary)
+                    Text("只处理勾选的内容\n除了特别注明的，都会移到废纸篓").label(12).multilineTextAlignment(.trailing).fixedSize()
                 }
             }
-            Spacer()
         }
-        .padding(16)
+        .foregroundStyle(Color.chalk)
+        .padding(.horizontal, 20).padding(.vertical, 16)
+        .background { Hide() }
     }
 
     private var review: some View {
@@ -85,13 +92,12 @@ struct CleanupSheet: View {
                 VStack(alignment: .leading, spacing: 8) {
                     if session.isRunning { runningNotice }
                     if session.plan.needsManualRemoval {
-                        Label("程序需要你自己移除，所以其余内容没有默认勾选。移除程序后重新扫描，再来清理残留。", systemImage: "info.circle")
+                        NoticeRow(tag: "需要你来移除", text: "程序需要你自己移除，所以其余内容没有默认勾选。移除程序后重新扫描，再来清理残留。")
                     }
-                    if let error = session.error { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
+                    if let error = session.error { NoticeRow(tag: "没能完成", text: error) }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 16).padding(.vertical, 10)
-                Divider()
+                .padding(.horizontal, 20).padding(.vertical, 12)
+                Rule()
             }
             itemList
         }
@@ -106,24 +112,20 @@ struct CleanupSheet: View {
     }
 
     private var itemList: some View {
-        Form {
-            ForEach(CleanupItem.Group.allCases, id: \.self) { group in
-                let items = session.plan.available.filter { $0.group == group }
-                if !items.isEmpty {
-                    Section {
-                        ForEach(items) { row($0) }
-                    } header: {
-                        Text(group.title)
-                    } footer: {
-                        if group == .personal { Text("这些内容可能找不回来，所以默认保留。").frame(maxWidth: .infinity, alignment: .leading) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(CleanupItem.Group.allCases, id: \.self) { group in
+                    let items = session.plan.available.filter { $0.group == group }
+                    if !items.isEmpty {
+                        Block(title: group.title, note: group == .personal ? "这些内容可能找不回来，所以默认保留。" : nil) { ForEach(items) { row($0) } }
                     }
                 }
+                if !session.plan.blocked.isEmpty {
+                    Block(title: "不会处理") { ForEach(session.plan.blocked) { blockedRow($0) } }
+                }
             }
-            if !session.plan.blocked.isEmpty {
-                Section("不会处理") { ForEach(session.plan.blocked) { blockedRow($0) } }
-            }
+            .padding(.bottom, 24)
         }
-        .formStyle(.grouped)
     }
 
     private var runningApps: [NSRunningApplication] {
@@ -131,44 +133,48 @@ struct CleanupSheet: View {
     }
 
     private var runningNotice: some View {
-        HStack {
-            Label(runningApps.isEmpty ? "它还有后台程序在运行，请先退出。" : "它正在运行，请先退出。", systemImage: "bolt.fill").foregroundStyle(.orange)
-            Spacer()
+        NoticeRow(tag: "正在运行", text: runningApps.isEmpty ? "它还有后台程序在运行，请先退出。" : "请先退出，再继续。") {
             // 正常退出，应用可以提示保存，不强制结束。
-            if !runningApps.isEmpty { Button("退出 \(session.plan.toolName)") { runningApps.forEach { $0.terminate() } } }
+            if !runningApps.isEmpty { Button("退出 \(session.plan.toolName)") { runningApps.forEach { $0.terminate() } }.buttonStyle(.block) }
         }
     }
 
     private func row(_ item: CleanupItem) -> some View {
-        HStack(alignment: .firstTextBaseline) {
+        HStack(alignment: .top, spacing: 12) {
             Toggle("\(item.title)，\(item.location)", isOn: Binding(
                 get: { session.selected.contains(item.id) },
                 set: { on in if on { session.selected.insert(item.id) } else { session.selected.remove(item.id) } }))
-                .toggleStyle(.checkbox).labelsHidden()
-            description(item, note: item.warning, noteColor: .orange)
+                .toggleStyle(SquareCheckStyle())
+            description(item, note: item.warning, marked: true)
         }
+        .ruled(vertical: 10)
         .contextMenu { Button("在访达中显示") { revealInFinder(item.location) } }
     }
 
     private func blockedRow(_ item: CleanupItem) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            Image(systemName: "lock").foregroundStyle(.secondary).accessibilityLabel("已锁定")
-            description(item, note: item.blockedReason, noteColor: .secondary)
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "lock.fill").font(.system(size: 11)).frame(width: 17, height: 17).accessibilityLabel("已锁定")
+            description(item, note: item.blockedReason, marked: false)
         }
+        .ruled(vertical: 10)
         .contextMenu { Button("在访达中显示") { revealInFinder(item.location) } }
     }
 
-    private func description(_ item: CleanupItem, note: String?, noteColor: Color) -> some View {
+    private func description(_ item: CleanupItem, note: String?, marked: Bool) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.title)
-                Text(item.location).font(.callout).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle).help(item.location)
-                if let note { Text(note).font(.callout).foregroundStyle(noteColor) }
+            VStack(alignment: .leading, spacing: 3) {
+                Text(item.title).label(14)
+                Text(item.location).copy(12).quiet().lineLimit(1).truncationMode(.middle).help(item.location)
+                if let note {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        if marked { Tag("注意", size: 10) }
+                        Text(note).copy(12).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
             }
             Spacer(minLength: 12)
-            Text(Format.bytes(item.bytes)).monospacedDigit().foregroundStyle(.secondary)
+            Text(Format.bytes(item.bytes)).label(13).monospacedDigit()
         }
-        .padding(.vertical, 2)
     }
 
     @ViewBuilder private var footer: some View {
@@ -177,28 +183,29 @@ struct CleanupSheet: View {
             case .review:
                 let permanent = session.chosen.filter { !$0.isReversible }.count
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("已选 \(session.chosen.count) 项，\(Format.bytes(session.plan.bytes(of: session.selected)))").monospacedDigit()
-                    if permanent > 0 { Text("其中 \(permanent) 项由包管理器卸载，不能放回").font(.callout).foregroundStyle(.orange) }
+                    Text("已选 \(session.chosen.count) 项，\(Format.bytes(session.plan.bytes(of: session.selected)))").display(22).monospacedDigit()
+                    if permanent > 0 { Tag("其中 \(permanent) 项由包管理器卸载，不能放回") }
                 }
                 Spacer()
-                Button("取消", role: .cancel, action: close).keyboardShortcut(.cancelAction)
+                Button("取消", role: .cancel, action: close).buttonStyle(.block).keyboardShortcut(.cancelAction)
                 Button(session.plan.mode == .uninstall ? "卸载" : "移到废纸篓") { Task { await execute() } }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.blockProminent)
                     .disabled(session.chosen.isEmpty || session.isRunning)
             case .working:
                 Spacer()
-                Button("完成") {}.disabled(true)
+                Button("完成") {}.buttonStyle(.blockProminent).disabled(true)
             case .finished(let results):
                 if results.contains(where: { $0.failure?.contains("App 管理") == true }) {
                     Button("打开系统设置") {
                         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AppBundles") { NSWorkspace.shared.open(url) }
                     }
+                    .buttonStyle(.block)
                 }
                 Spacer()
-                Button("完成", action: close).keyboardShortcut(.defaultAction)
+                Button("完成", action: close).buttonStyle(.blockProminent).keyboardShortcut(.defaultAction)
             }
         }
-        .padding(16)
+        .padding(.horizontal, 20).frame(height: 64)
     }
 }
 
@@ -209,34 +216,34 @@ struct CleanupResultView: View {
     var body: some View {
         let done = results.filter { $0.failure == nil }
         let failed = results.filter { $0.failure != nil }
-        Form {
-            Section {
-                VStack(alignment: .leading, spacing: 4) {
-                    Label(failed.isEmpty ? "已完成" : done.isEmpty ? "没有处理任何内容" : "部分完成",
-                          systemImage: failed.isEmpty ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                        .font(.headline).foregroundStyle(failed.isEmpty ? .green : .orange)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(failed.isEmpty ? "已完成" : done.isEmpty ? "没有处理任何内容" : "部分完成").display(40)
                     if !done.isEmpty {
-                        Text("处理了 \(done.count) 项，共 \(Format.bytes(plan.bytes(of: Set(done.map(\.id)))))。")
+                        Text("处理了 \(done.count) 项，共 \(Format.bytes(plan.bytes(of: Set(done.map(\.id)))))。").label(14)
                         if plan.items.contains(where: { item in item.isReversible && done.contains { $0.id == item.id } }) {
-                            Text("移到废纸篓的内容可以在“清理记录”里放回。清空废纸篓后，空间才会真正释放。").foregroundStyle(.secondary)
+                            Text("移到废纸篓的内容可以在“清理记录”里放回。清空废纸篓后，空间才会真正释放。").copy().quiet()
                         }
                     }
                 }
-                .padding(.vertical, 4)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 20).padding(.top, 16)
+                if !failed.isEmpty { Block(title: "(\(failed.count)) 没有处理") { ForEach(failed) { row($0) } } }
+                if !done.isEmpty { Block(title: "(\(done.count)) 已处理") { ForEach(done) { row($0) } } }
             }
-            if !failed.isEmpty { Section("没有处理") { ForEach(failed) { row($0) } } }
-            if !done.isEmpty { Section("已处理") { ForEach(done) { row($0) } } }
+            .padding(.bottom, 24)
         }
-        .formStyle(.grouped)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func row(_ result: CleanupResult) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(result.title)
-            Text(result.location).font(.callout).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
-            if let failure = result.failure { Text(failure).font(.callout).foregroundStyle(.orange) }
+        VStack(alignment: .leading, spacing: 3) {
+            Text(result.title).label(14)
+            Text(result.location).copy(12).quiet().lineLimit(1).truncationMode(.middle)
+            if let failure = result.failure { Text(failure).copy(12).fixedSize(horizontal: false, vertical: true) }
         }
-        .padding(.vertical, 2)
+        .ruled(vertical: 10)
     }
 }
 
@@ -245,47 +252,50 @@ struct HistoryView: View {
     let rescan: () async -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text("清理记录").font(.title2.weight(.semibold))
-                Text("清空废纸篓之前，移走的内容都可以放回原处。").foregroundStyle(.secondary)
-            }
-            .padding(.horizontal, 20).padding(.vertical, 14)
-            Divider()
-            List(model.history) { record in
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(alignment: .firstTextBaseline) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(record.toolName)
-                            Text("\(Format.day(record.date))，\(record.entries.count + record.permanent.count + record.loginItems.count) 项，\(Format.bytes(record.bytes))")
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        if model.restoringRecord == record.id {
-                            ProgressView().controlSize(.small)
-                        } else if record.canPutBack {
-                            Button("放回原处") { Task { await model.putBack(record); await rescan() } }
-                                .disabled(model.restoringRecord != nil)
-                        }
-                    }
-                    DisclosureGroup("查看内容") {
-                        VStack(alignment: .leading, spacing: 4) {
-                            ForEach(record.entries, id: \.trashed) { Text(($0.original as NSString).abbreviatingWithTildeInPath) }
-                            ForEach(record.loginItems, id: \.self) { Text("登录项：\(($0 as NSString).abbreviatingWithTildeInPath)") }
-                            ForEach(record.permanent, id: \.self) { Text("\($0)，不能放回") }
-                        }
-                        .font(.callout).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .foregroundStyle(.secondary)
+        if let error = model.historyError {
+            EmptyNote(title: "没能读取清理记录", note: error)
+        } else if model.history.isEmpty {
+            EmptyNote(title: "还没有清理记录", note: "卸载或清理之后，会在这里留下记录")
+        } else {
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    ForEach(model.history) { HistoryRow(model: model, record: $0, rescan: rescan).ruled(vertical: 13) }
                 }
-                .padding(.vertical, 6)
             }
-            .overlay {
-                if let error = model.historyError {
-                    ContentUnavailableView("没能读取清理记录", systemImage: "exclamationmark.triangle", description: Text(error))
-                } else if model.history.isEmpty {
-                    ContentUnavailableView("还没有清理记录", systemImage: "clock", description: Text("卸载或清理之后，会在这里留下记录"))
+        }
+    }
+}
+
+private struct HistoryRow: View {
+    let model: AppModel
+    let record: CleanupRecord
+    let rescan: () async -> Void
+    @State private var expanded = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: 16) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(record.toolName).display(24)
+                    Text("\(Format.day(record.date))，\(record.entries.count + record.permanent.count + record.loginItems.count) 项，\(Format.bytes(record.bytes))")
+                        .copy().quiet().monospacedDigit()
                 }
+                Spacer()
+                Button(expanded ? "收起" : "查看内容") { expanded.toggle() }.buttonStyle(.wordLink)
+                if model.restoringRecord == record.id {
+                    Text("正在放回…").copy().quiet()
+                } else if record.canPutBack {
+                    Button("放回原处") { Task { await model.putBack(record); await rescan() } }
+                        .buttonStyle(.block).disabled(model.restoringRecord != nil)
+                }
+            }
+            if expanded {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(record.entries, id: \.trashed) { Text(($0.original as NSString).abbreviatingWithTildeInPath) }
+                    ForEach(record.loginItems, id: \.self) { Text("登录项：\(($0 as NSString).abbreviatingWithTildeInPath)") }
+                    ForEach(record.permanent, id: \.self) { Text("\($0)，不能放回") }
+                }
+                .copy(12).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }

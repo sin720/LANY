@@ -3,15 +3,17 @@ import KeepSomeCore
 import SwiftUI
 
 struct Inspector: View {
-    let tool: ToolReport?
+    let tool: ToolReport
     /// 工具 id 到名称，用来显示共用者和取代者。
     let names: [String: String]
     let isPlanning: Bool
     let clean: (ToolReport, CleanupMode) -> Void
 
+    private let inset: CGFloat = 16
+
     var body: some View {
-        if let tool {
-            Form {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
                 header(tool)
                 if let retirement = tool.retirement, tool.isInstalled { retired(retirement) }
                 usage(tool)
@@ -20,60 +22,76 @@ struct Inspector: View {
                 oldVersions(tool)
                 autostart(tool)
             }
-            .formStyle(.grouped)
-        } else {
-            ContentUnavailableView("选择一个工具", systemImage: "cursorarrow.click", description: Text("在列表里点选，查看它的详细情况"))
+            .padding(.bottom, 28)
         }
+        // 换工具后回到顶部。
+        .id(tool.id)
     }
 
     private func header(_ tool: ToolReport) -> some View {
-        Section {
-            HStack(spacing: 12) {
-                ToolIcon(tool: tool, size: 44)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(tool.name).font(.title3.weight(.semibold))
-                    StatusLabel(status: tool.status)
-                }
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top) {
+                ToolIcon(tool: tool, size: 40)
+                Spacer()
+                StatusLabel(status: tool.status)
             }
-            Text(tool.statusReason).foregroundStyle(.secondary)
+            Text(tool.name).display(32).lineSpacing(-4).fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Text(tool.statusReason).copy().quiet().lineSpacing(2).fixedSize(horizontal: false, vertical: true)
             if !tool.cleanupModes.isEmpty {
-                HStack {
-                    ForEach(tool.cleanupModes, id: \.self) { mode in Button("\(mode.title)…") { clean(tool, mode) } }
-                    if isPlanning { ProgressView().controlSize(.small) }
+                HStack(spacing: 8) {
+                    ForEach(tool.cleanupModes, id: \.self) { mode in
+                        Button(isPlanning ? "正在统计…" : "\(mode.title)…") { clean(tool, mode) }
+                            .buttonStyle(BlockButtonStyle(prominent: mode == tool.cleanupModes.first))
+                    }
                 }
-                .disabled(isPlanning)
+                .disabled(isPlanning).padding(.top, 4)
             }
         }
+        .padding(.horizontal, inset).padding(.top, 16)
+    }
+
+    private func block(_ title: String, figure: String? = nil, note: String? = nil, @ViewBuilder content: () -> some View) -> some View {
+        Block(title: title, figure: figure, note: note, inset: inset, size: 18, content: content)
     }
 
     private func retired(_ retirement: ToolRule.Retirement) -> some View {
-        Section("官方已停用") {
-            Text(retirement.note)
+        block("官方已停用") {
+            Text(retirement.note).copy().fixedSize(horizontal: false, vertical: true).ruled(inset: inset, vertical: 9)
             if !retirement.replacedBy.isEmpty {
-                LabeledContent("后继产品", value: retirement.replacedBy.map { names[$0] ?? $0 }.joined(separator: "、"))
+                field("后继产品", retirement.replacedBy.map { names[$0] ?? $0 }.joined(separator: "、"))
             }
-            LabeledContent("停用时间", value: retirement.since)
-            if let url = URL(string: retirement.source) { Link("查看来源", destination: url) }
+            field("停用时间", retirement.since)
+            if let url = URL(string: retirement.source) {
+                Link("查看来源", destination: url).buttonStyle(.wordLink).ruled(inset: inset, vertical: 7)
+            }
         }
     }
 
     private func usage(_ tool: ToolReport) -> some View {
-        Section("使用情况") {
-            LabeledContent("上次打开", value: Format.day(tool.lastUsed))
-            if let change = tool.lastDataChange { LabeledContent("数据最近变动", value: Format.day(change)) }
-            if tool.runningProcesses > 0 {
-                LabeledContent("正在占用内存", value: Format.bytes(tool.memoryBytes))
-            }
+        block("使用情况") {
+            field("上次打开", Format.day(tool.lastUsed))
+            if let change = tool.lastDataChange { field("数据最近变动", Format.day(change)) }
+            if tool.runningProcesses > 0 { field("正在占用内存", Format.bytes(tool.memoryBytes)) }
         }
+    }
+
+    private func field(_ title: String, _ value: String) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title).copy().quiet()
+            Spacer(minLength: 8)
+            Text(value).label(13).monospacedDigit().multilineTextAlignment(.trailing).textSelection(.enabled)
+        }
+        .ruled(inset: inset, vertical: 8)
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder private func installs(_ tool: ToolReport) -> some View {
         if !tool.installs.isEmpty {
-            Section("安装") {
+            block("安装") {
                 ForEach(tool.installs, id: \.path) { item in
-                    PathRow(title: item.kind == .app ? "应用" : "命令行工具",
-                            detail: [item.version.map { "版本 \($0)" }, item.sourceTitle].compactMap { $0 }.joined(separator: "，"),
-                            path: item.path)
+                    row(item.kind == .app ? "应用" : "命令行工具",
+                        [item.version.map { "版本 \($0)" }, item.sourceTitle].compactMap { $0 }.joined(separator: "，"), item.path)
                 }
             }
         }
@@ -83,42 +101,37 @@ struct Inspector: View {
         let own = tool.paths.filter { $0.sharedWith.isEmpty }.sorted { $0.bytes > $1.bytes }
         let shared = tool.paths.filter { !$0.sharedWith.isEmpty }
         if !own.isEmpty {
-            Section("占用空间：\(Format.bytes(tool.exclusiveBytes))") {
-                ForEach(own, id: \.path) { PathRow(title: $0.kindTitle, detail: size($0), path: $0.path) }
+            block("占用空间", figure: Format.bytes(tool.exclusiveBytes)) {
+                ForEach(own, id: \.path) { row($0.kindTitle, size($0), $0.path) }
             }
         }
         if !shared.isEmpty {
-            Section {
+            block("共用目录", note: "其他工具还在使用，不能随意删除，也没有计入占用。") {
                 ForEach(shared, id: \.path) { item in
-                    PathRow(title: "与 \(item.sharedWith.map { names[$0] ?? $0 }.joined(separator: "、")) 共用",
-                            detail: size(item), path: item.path)
+                    row("与 \(item.sharedWith.map { names[$0] ?? $0 }.joined(separator: "、")) 共用", size(item), item.path)
                 }
-            } header: {
-                Text("共用目录")
-            } footer: {
-                Text("其他工具还在使用，不能随意删除，也没有计入占用。")
             }
         }
     }
 
     @ViewBuilder private func oldVersions(_ tool: ToolReport) -> some View {
         if !tool.oldVersions.isEmpty {
-            Section("旧版本：\(Format.bytes(tool.oldVersionBytes))") {
-                ForEach(tool.oldVersions, id: \.path) { item in
-                    PathRow(title: (item.path as NSString).lastPathComponent, detail: size(item), path: item.path)
-                }
+            block("旧版本", figure: Format.bytes(tool.oldVersionBytes)) {
+                ForEach(tool.oldVersions, id: \.path) { row(($0.path as NSString).lastPathComponent, size($0), $0.path) }
             }
         }
     }
 
     @ViewBuilder private func autostart(_ tool: ToolReport) -> some View {
         if !tool.autostart.isEmpty {
-            Section("开机自启与后台服务") {
-                ForEach(tool.autostart, id: \.self) { item in
-                    PathRow(title: item.label, detail: "\(item.kindTitle)，\(item.stateTitle)", path: item.path)
-                }
+            block("自启与后台") {
+                ForEach(tool.autostart, id: \.self) { row($0.label, "\($0.kindTitle)，\($0.stateTitle)", $0.path) }
             }
         }
+    }
+
+    private func row(_ title: String, _ detail: String, _ path: String?) -> some View {
+        PathRow(title: title, detail: detail, path: path).ruled(inset: inset, vertical: 8)
     }
 
     private func size(_ item: SizedPath) -> String { (item.complete ? "" : "至少 ") + Format.bytes(item.bytes) }
@@ -130,21 +143,19 @@ struct PathRow: View {
     let path: String?
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(title).lineLimit(1).truncationMode(.middle)
-                    Spacer(minLength: 8)
-                    Text(detail).foregroundStyle(.secondary).monospacedDigit().lineLimit(1)
-                }
-                if let path {
-                    Text(path).font(.callout).foregroundStyle(.secondary)
-                        .lineLimit(1).truncationMode(.middle).textSelection(.enabled).help(path)
-                }
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(title).label(13).lineLimit(1).truncationMode(.middle)
+                Spacer(minLength: 8)
+                Text(detail).copy(12).monospacedDigit().lineLimit(1)
             }
             if let path {
-                Button { revealInFinder(path) } label: { Image(systemName: "folder") }
-                    .buttonStyle(.borderless).help("在访达中显示").accessibilityLabel("在访达中显示")
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(path).copy(12).quiet().lineLimit(1).truncationMode(.middle).textSelection(.enabled).help(path)
+                    Spacer(minLength: 0)
+                    Button("显示") { revealInFinder(path) }.buttonStyle(.wordLink)
+                        .help("在访达中显示").accessibilityLabel("在访达中显示")
+                }
             }
         }
     }
