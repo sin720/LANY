@@ -44,15 +44,12 @@ private struct Quiet: ViewModifier {
 // MARK: 文字
 
 extension View {
-    /// 标题字：粗、大、字距收紧。
-    func display(_ size: CGFloat) -> some View {
-        font(.custom("HelveticaNeue-Bold", fixedSize: size)).tracking(-size * 0.045)
-    }
+    /// 小号粗字。粗体小字容易糊，字距略微放开。大标题用 Text(display:_:)。
     func label(_ size: CGFloat = 12) -> some View {
-        font(.custom("HelveticaNeue-Bold", fixedSize: size))
+        font(.display(size)).tracking(size * 0.02)
     }
     func copy(_ size: CGFloat = 13) -> some View {
-        font(.custom("HelveticaNeue", fixedSize: size))
+        font(.text(size)).tracking(size * 0.01)
     }
     func quiet() -> some View { modifier(Quiet()) }
 }
@@ -104,8 +101,38 @@ struct Tag: View {
     var body: some View {
         Text(text).label(size).lineLimit(1).fixedSize()
             .foregroundStyle(Color.onMarker)
-            .padding(.horizontal, size * 0.45).padding(.vertical, size * 0.2)
+            // 字距会在最后一个字后面多出一点，右边少留一点才居中。
+            .padding(.leading, size * 0.47).padding(.trailing, size * 0.45).padding(.vertical, size * 0.2)
             .background(Color.marker)
+    }
+}
+
+/// 数量：绿色圆点里写数字，放在名称前面。名称的字号决定圆点大小。
+struct CountBadge: View {
+    let count: Int
+    var beside: CGFloat
+    /// 放在荧光绿的底上时反过来，用炭黑的圆。
+    var onMarker = false
+
+    var body: some View {
+        let height = (beside * 1.24).rounded()
+        Text("\(count)")
+            .font(.display((beside * 0.6).rounded())).monospacedDigit()
+            .lineLimit(1).fixedSize()
+            .foregroundStyle(count == 0 ? (onMarker ? Color.onMarker : .quiet) : onMarker ? .marker : .onMarker)
+            .padding(.horizontal, height * 0.12)
+            .frame(minWidth: height).frame(height: height)
+            .background {
+                // 三位数放不进圆，自然变成胶囊形。没有内容时只留空圈，不抢眼。
+                if count == 0 {
+                    Capsule().strokeBorder(onMarker ? Color.onMarker : .hairline, lineWidth: 1.5)
+                } else {
+                    Capsule().fill(onMarker ? Color.onMarker : .marker)
+                }
+            }
+            // 圆心对准旁边文字的中线。
+            .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + beside * 0.36 }
+            .alignmentGuide(.lastTextBaseline) { $0[VerticalAlignment.center] + beside * 0.36 }
     }
 }
 
@@ -219,6 +246,7 @@ struct OnOffStyle: ToggleStyle {
 /// 一组内容：大标题加右侧小注，下面一条通栏线。
 struct Block<Content: View>: View {
     let title: String
+    var count: Int?
     var figure: String?
     var note: String?
     var inset: CGFloat = 20
@@ -228,9 +256,13 @@ struct Block<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .lastTextBaseline, spacing: 16) {
-                Text(title).display(size).accessibilityAddTraits(.isHeader)
+                HStack(alignment: .lastTextBaseline, spacing: size * 0.4) {
+                    if let count { CountBadge(count: count, beside: size).accessibilityHidden(true) }
+                    Text(display: title, size).accessibilityAddTraits(.isHeader)
+                        .accessibilityLabel(count.map { "\(title)，\($0)" } ?? title)
+                }
                 Spacer(minLength: 0)
-                if let figure { Text(figure).display(size).monospacedDigit().fixedSize() }
+                if let figure { Text(figure: figure, size).fixedSize() }
             }
             .padding(.horizontal, inset).padding(.bottom, 7)
             Rule()
@@ -261,8 +293,8 @@ struct EmptyNote: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title).display(size)
-            if let note { Text(note).copy().quiet() }
+            Text(display: title, size)
+            if let note { Text(note).copy().quiet().lineSpacing(3) }
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(20)

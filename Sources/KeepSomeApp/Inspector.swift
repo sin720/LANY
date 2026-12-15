@@ -31,13 +31,14 @@ struct Inspector: View {
     private func header(_ tool: ToolReport) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top) {
-                ToolIcon(tool: tool, size: 40)
+                // 应用图标四周有透明边，往左收一点才和文字对齐。
+                ToolIcon(tool: tool, size: 40).padding(.leading, -3)
                 Spacer()
                 StatusLabel(status: tool.status)
             }
-            Text(tool.name).display(32).lineSpacing(-4).fixedSize(horizontal: false, vertical: true)
+            Text(display: tool.name, 32).lineSpacing(-4).fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            Text(tool.statusReason).copy().quiet().lineSpacing(2).fixedSize(horizontal: false, vertical: true)
+            Text(tool.statusReason).copy().quiet().lineSpacing(3).fixedSize(horizontal: false, vertical: true)
             if !tool.cleanupModes.isEmpty {
                 HStack(spacing: 8) {
                     ForEach(tool.cleanupModes, id: \.self) { mode in

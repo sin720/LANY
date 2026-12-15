@@ -26,7 +26,7 @@ struct AdviceView: View {
     private func tab(_ title: String, _ page: AdvicePage) -> some View {
         let selected = model.advicePage == page
         return Button { model.advicePage = page } label: {
-            Text(title).display(22).foregroundStyle(selected ? Color.onMarker : .ink)
+            Text(display: title, 22).foregroundStyle(selected ? Color.onMarker : .ink)
                 .padding(.horizontal, 6).padding(.vertical, 1).background(selected ? Color.marker : .clear)
                 .padding(.horizontal, -6).contentShape(Rectangle())
         }
@@ -54,16 +54,16 @@ struct AdviceView: View {
                     ForEach(Advice.Reason.allCases, id: \.self) { reason in
                         let group = open.filter { $0.reason == reason }
                         if !group.isEmpty {
-                            Block(title: "(\(group.count)) \(reason.title)", figure: Format.bytes(group.reduce(0) { $0 + $1.bytes }), size: 28) {
+                            Block(title: reason.title, count: group.count, figure: Format.bytes(group.reduce(0) { $0 + $1.bytes }), size: 28) {
                                 ForEach(group) { AdviceRow(model: model, advice: $0).ruled(vertical: 13) }
                             }
                         }
                     }
                     if !kept.isEmpty {
-                        Block(title: "(\(kept.count)) 你决定留下的", note: "不计入可以考虑清理的空间。如果情况有变，比如官方宣布停用，会再次提醒。", size: 28) {
+                        Block(title: "你决定留下的", count: kept.count, note: "不计入可以考虑清理的空间。如果情况有变，比如官方宣布停用，会再次提醒。", size: 28) {
                             ForEach(kept) { item in
                                 HStack(alignment: .firstTextBaseline, spacing: 14) {
-                                    Text(item.tool.name).display(18)
+                                    Text(display: item.tool.name, 18)
                                     Text(item.reason.title).copy(12).quiet()
                                     Spacer()
                                     Button("重新考虑") { model.setKept(item, false) }.buttonStyle(.wordLink)
@@ -91,13 +91,13 @@ struct AdviceView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(groups) { group in
-                        Block(title: "(\(group.tools.count)) \(group.title)", size: 28) {
+                        Block(title: group.title, count: group.tools.count, size: 28) {
                             line(bar: true) {
                                 Text("名称")
                             } status: { Text("状态") } used: { Text("上次使用") } memory: { Text("内存") } size: { Text("占用") } action: { Text("") }
                             ForEach(group.tools) { tool in
                                 line {
-                                    Text(tool.name).display(18)
+                                    Text(display: tool.name, 18)
                                 } status: {
                                     StatusLabel(status: tool.status)
                                 } used: {
@@ -132,7 +132,7 @@ struct AdviceView: View {
             size().frame(width: 78, alignment: .trailing)
             action().frame(width: 52, alignment: .trailing)
         }
-        .font(.custom(bar ? "HelveticaNeue-Bold" : "HelveticaNeue", fixedSize: bar ? 12 : 13))
+        .font(bar ? .display(12) : .text(13))
         .monospacedDigit().lineLimit(1)
         .foregroundStyle(bar ? Color.chalk : .ink)
         .padding(.horizontal, 20).frame(height: bar ? 28 : 36)
@@ -147,15 +147,15 @@ private struct AdviceRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 24) {
             VStack(alignment: .leading, spacing: 5) {
-                Text(advice.tool.name).display(24)
+                Text(display: advice.tool.name, 24)
                 ForEach(advice.evidence, id: \.self) {
-                    Text($0).copy().quiet().lineSpacing(2).fixedSize(horizontal: false, vertical: true)
+                    Text($0).copy().quiet().lineSpacing(3).fixedSize(horizontal: false, vertical: true)
                 }
             }
             .frame(maxWidth: 560, alignment: .leading)
             Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: 10) {
-                Text(Format.bytes(advice.bytes)).display(24).monospacedDigit()
+                Text(figure: Format.bytes(advice.bytes), 24)
                 HStack(spacing: 14) {
                     if advice.reason == .retired, let source = advice.tool.retirement?.source, let url = URL(string: source) {
                         Link("查看来源", destination: url).buttonStyle(.wordLink)

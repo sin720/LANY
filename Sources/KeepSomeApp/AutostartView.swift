@@ -84,14 +84,14 @@ struct AutostartView: View {
 
     @ViewBuilder private func section(_ title: String, _ entries: [AutostartEntry]) -> some View {
         if !entries.isEmpty {
-            Block(title: "(\(entries.count)) \(title)", size: 28) { ForEach(entries) { row($0) } }
+            Block(title: title, count: entries.count, size: 28) { ForEach(entries) { row($0) } }
         }
     }
 
     private func row(_ entry: AutostartEntry) -> some View {
         HStack(spacing: 24) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(entry.tool.name).display(24)
+                Text(display: entry.tool.name, 24)
                 Text([entry.item.kindTitle, entry.item.schedule].compactMap { $0 }.joined(separator: "，")).copy()
                 if entry.item.label != entry.tool.name {
                     Text(entry.item.label).copy(12).quiet().lineLimit(1).truncationMode(.middle).textSelection(.enabled)

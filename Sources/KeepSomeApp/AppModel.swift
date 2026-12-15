@@ -103,8 +103,16 @@ final class AppModel {
 
     func setKept(_ advice: Advice, _ keep: Bool) {
         if keep { keptAdvice.insert(advice.id) } else { keptAdvice.remove(advice.id) }
-        UserDefaults.standard.set(keptAdvice.sorted(), forKey: "keptAdvice")
+        saveKeptAdvice()
     }
+
+    /// 取消“留下”，情况还在的话会重新出现在去留建议里。
+    func remindAgain(_ id: Advice.ID) {
+        keptAdvice.remove(id)
+        saveKeptAdvice()
+    }
+
+    private func saveKeptAdvice() { UserDefaults.standard.set(keptAdvice.sorted(), forKey: "keptAdvice") }
 
     // MARK: 清理
 

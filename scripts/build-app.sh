@@ -13,7 +13,7 @@ NAME="KeepSome"
 DISPLAY_NAME="去留"
 BUNDLE_ID="${BUNDLE_ID:-local.keepsome.app}"
 VERSION="1.0.0"
-BUILD="7"
+BUILD="15"
 SIGN_IDENTITY="${SIGN_IDENTITY:--}"
 APP="dist/$NAME.app"
 
@@ -57,7 +57,7 @@ plutil -lint "$APP/Contents/Info.plist" >/dev/null
 
 # 本机签名只能在自己的 Mac 上直接打开。公开发布需要开发者证书和公证，见 release.sh。
 SIGN_ARGS=(--force --options runtime --entitlements scripts/KeepSome.entitlements --sign "$SIGN_IDENTITY")
-if [[ "$SIGN_IDENTITY" != "-" ]]; then SIGN_ARGS+=(--timestamp); fi
+if [[ "$SIGN_IDENTITY" == "Developer ID"* ]]; then SIGN_ARGS+=(--timestamp); fi
 codesign "${SIGN_ARGS[@]}" "$APP"
 codesign --verify --strict "$APP"
 echo "已生成：${APP}（$VERSION，$(lipo -archs "$APP/Contents/MacOS/KeepSomeApp")）"

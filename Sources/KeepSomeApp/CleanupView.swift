@@ -44,6 +44,7 @@ extension ToolReport {
 
 struct CleanupSheet: View {
     @Bindable var session: CleanupSession
+    let height: CGFloat
     let execute: () async -> Void
     let close: () -> Void
 
@@ -60,7 +61,7 @@ struct CleanupSheet: View {
             Rule()
             footer
         }
-        .frame(width: 660, height: 620)
+        .frame(width: 660, height: height)
         .background(Color.ground).foregroundStyle(Color.ink).tint(.ink)
         .interactiveDismissDisabled()
     }
@@ -68,10 +69,10 @@ struct CleanupSheet: View {
     private var header: some View {
         HStack(alignment: .bottom, spacing: 20) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(session.plan.mode.title)
-                Text(session.plan.toolName).lineLimit(1).minimumScaleFactor(0.5)
+                Text(display: session.plan.mode.title, 40)
+                Text(display: session.plan.toolName, 40).lineLimit(1).minimumScaleFactor(0.5)
             }
-            .display(40).accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
+            .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: 8) {
                 ToolIcon(tool: session.tool, size: 36)
@@ -183,7 +184,7 @@ struct CleanupSheet: View {
             case .review:
                 let permanent = session.chosen.filter { !$0.isReversible }.count
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("已选 \(session.chosen.count) 项，\(Format.bytes(session.plan.bytes(of: session.selected)))").display(22).monospacedDigit()
+                    Text(display: "已选 \(session.chosen.count) 项，\(Format.bytes(session.plan.bytes(of: session.selected)))", 22)
                     if permanent > 0 { Tag("其中 \(permanent) 项由包管理器卸载，不能放回") }
                 }
                 Spacer()
@@ -197,7 +198,7 @@ struct CleanupSheet: View {
             case .finished(let results):
                 if results.contains(where: { $0.failure?.contains("App 管理") == true }) {
                     Button("打开系统设置") {
-                        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AppBundles") { NSWorkspace.shared.open(url) }
+                        openPrivacySettings("Privacy_AppBundles")
                     }
                     .buttonStyle(.block)
                 }
@@ -219,7 +220,7 @@ struct CleanupResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(failed.isEmpty ? "已完成" : done.isEmpty ? "没有处理任何内容" : "部分完成").display(40)
+                    Text(display: failed.isEmpty ? "已完成" : done.isEmpty ? "没有处理任何内容" : "部分完成", 40)
                     if !done.isEmpty {
                         Text("处理了 \(done.count) 项，共 \(Format.bytes(plan.bytes(of: Set(done.map(\.id)))))。").label(14)
                         if plan.items.contains(where: { item in item.isReversible && done.contains { $0.id == item.id } }) {
@@ -229,8 +230,8 @@ struct CleanupResultView: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 20).padding(.top, 16)
-                if !failed.isEmpty { Block(title: "(\(failed.count)) 没有处理") { ForEach(failed) { row($0) } } }
-                if !done.isEmpty { Block(title: "(\(done.count)) 已处理") { ForEach(done) { row($0) } } }
+                if !failed.isEmpty { Block(title: "没有处理", count: failed.count) { ForEach(failed) { row($0) } } }
+                if !done.isEmpty { Block(title: "已处理", count: done.count) { ForEach(done) { row($0) } } }
             }
             .padding(.bottom, 24)
         }
@@ -252,14 +253,21 @@ struct HistoryView: View {
     let rescan: () async -> Void
 
     var body: some View {
+        let query = model.search.trimmingCharacters(in: .whitespaces)
+        let shown = model.history.filter { record in
+            query.isEmpty || record.toolName.localizedCaseInsensitiveContains(query)
+                || record.entries.contains { $0.original.localizedCaseInsensitiveContains(query) }
+        }
         if let error = model.historyError {
             EmptyNote(title: "没能读取清理记录", note: error)
         } else if model.history.isEmpty {
             EmptyNote(title: "还没有清理记录", note: "卸载或清理之后，会在这里留下记录")
+        } else if shown.isEmpty {
+            EmptyNote.search(model.search)
         } else {
             ScrollView {
                 LazyVStack(spacing: 0) {
-                    ForEach(model.history) { HistoryRow(model: model, record: $0, rescan: rescan).ruled(vertical: 13) }
+                    ForEach(shown) { HistoryRow(model: model, record: $0, rescan: rescan).ruled(vertical: 13) }
                 }
             }
         }
@@ -276,7 +284,7 @@ private struct HistoryRow: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 16) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(record.toolName).display(24)
+                    Text(display: record.toolName, 24)
                     Text("\(Format.day(record.date))，\(record.entries.count + record.permanent.count + record.loginItems.count) 项，\(Format.bytes(record.bytes))")
                         .copy().quiet().monospacedDigit()
                 }

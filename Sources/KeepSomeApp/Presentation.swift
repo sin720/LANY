@@ -122,18 +122,8 @@ enum Format {
     static func bytes(_ value: Int64) -> String {
         value == 0 ? "—" : value.formatted(.byteCount(style: .file))
     }
-    static func day(_ date: Date?) -> String {
-        date.map { $0.formatted(.iso8601.year().month().day().dateSeparator(.dash)) } ?? "无记录"
-    }
-    static func relative(_ date: Date) -> String {
-        let days = Calendar.current.dateComponents([.day], from: date, to: .now).day ?? 0
-        switch days {
-        case ..<1: return "今天"
-        case ..<60: return "\(days) 天前"
-        case ..<730: return "\(days / 30) 个月前"
-        default: return "\(days / 365) 年前"
-        }
-    }
+    static func day(_ date: Date?) -> String { date.map { DateText.day($0) } ?? "无记录" }
+    static func relative(_ date: Date) -> String { DateText.relative(date) }
 }
 
 @MainActor
@@ -166,7 +156,7 @@ struct StatusLabel: View {
         if status.needsAttention {
             Tag(status.title)
         } else {
-            Text(status.title).copy(12)
+            Text(status.title).copy(13)
         }
     }
 }
