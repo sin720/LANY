@@ -9,11 +9,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-NAME="KeepSome"
-DISPLAY_NAME="去留"
+NAME="LANY"
+# 内部标识、代码模块和数据目录沿用旧名 keepsome，改了会丢掉已有的设置和授权。
 BUNDLE_ID="${BUNDLE_ID:-local.keepsome.app}"
 VERSION="1.0.0"
-BUILD="16"
+BUILD="18"
 SIGN_IDENTITY="${SIGN_IDENTITY:--}"
 APP="dist/$NAME.app"
 
@@ -34,7 +34,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <dict>
     <key>CFBundleIdentifier</key><string>$BUNDLE_ID</string>
     <key>CFBundleName</key><string>$NAME</string>
-    <key>CFBundleDisplayName</key><string>$DISPLAY_NAME</string>
+    <key>CFBundleDisplayName</key><string>$NAME</string>
     <key>LSHasLocalizedDisplayName</key><true/>
     <key>CFBundleExecutable</key><string>KeepSomeApp</string>
     <key>CFBundlePackageType</key><string>APPL</string>
@@ -57,7 +57,7 @@ strings() {
     printf 'CFBundleDisplayName = "%s";\nCFBundleName = "%s";\nNSAppleEventsUsageDescription = "%s";\n' "$2" "$2" "$3" \
         > "$APP/Contents/Resources/$1.lproj/InfoPlist.strings"
 }
-strings zh-Hans "$DISPLAY_NAME" "用来查看哪些 AI 工具会开机自启，并在你确认后停用或恢复。"
+strings zh-Hans "$NAME" "用来查看哪些 AI 工具会开机自启，并在你确认后停用或恢复。"
 strings en "$NAME" "Used to see which AI tools open at login, and to turn them off or back on after you confirm."
 plutil -lint "$APP/Contents/Info.plist" >/dev/null
 

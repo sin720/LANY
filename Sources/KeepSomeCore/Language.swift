@@ -11,6 +11,20 @@ public enum Language: String, CaseIterable, Sendable {
     /// 系统提供的菜单项按它选择语言。
     public var systemCode: String { self == .chinese ? "zh-Hans" : "en" }
 
+    /// 没有手动选过语言时用它：系统首选中文（简体、繁体、粤语）就用中文，其他都用英文。
+    public static var system: Language {
+        // 应用自己的设置里也有 AppleLanguages，是我们写给系统菜单用的，所以只读全局的那一份。
+        let languages = CFPreferencesCopyValue("AppleLanguages" as CFString, kCFPreferencesAnyApplication,
+                                               kCFPreferencesCurrentUser, kCFPreferencesAnyHost) as? [String]
+        return preferred(from: languages ?? [])
+    }
+
+    /// 只看排在第一位的语言，后面的是备选。
+    static func preferred(from languages: [String]) -> Language {
+        let code = languages.first.flatMap { Locale.Language(identifier: $0).languageCode?.identifier }
+        return ["zh", "yue"].contains(code) ? .chinese : .english
+    }
+
     private static let lock = NSLock()
     nonisolated(unsafe) private static var value = Language.chinese
 

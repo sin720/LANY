@@ -225,7 +225,7 @@ public struct CleanupExecutor: Sendable {
     private static func explain(_ error: Error, item: CleanupItem) -> String {
         if let refused = error as? Refused { return refused.reason }
         if item.location.hasSuffix(".app") {
-            return L("macOS 没有允许。请在“系统设置 › 隐私与安全性 › App 管理”里允许“去留”，或在访达里手动移除", "macOS did not allow it. Allow KeepSome in System Settings › Privacy & Security › App Management, or remove it yourself in Finder")
+            return L("macOS 没有允许。请在“系统设置 › 隐私与安全性 › App 管理”里允许“LANY”，或在访达里手动移除", "macOS did not allow it. Allow LANY in System Settings › Privacy & Security › App Management, or remove it yourself in Finder")
         }
         return error.localizedDescription
     }

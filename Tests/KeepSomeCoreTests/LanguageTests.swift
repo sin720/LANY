@@ -16,6 +16,16 @@ final class LanguageTests: XCTestCase {
         XCTAssertEqual(["a", "b"].listed(), "a、b")
     }
 
+    func testSystemLanguage() {
+        for code in ["zh-Hans-CN", "zh-Hans-US", "zh-Hant-TW", "zh-Hant-HK", "zh-TW", "zh_CN", "zh", "yue-Hant-HK"] {
+            XCTAssertEqual(Language.preferred(from: [code, "en-US"]), .chinese, code)
+        }
+        for code in ["en-US", "en-GB", "ja-JP", "ko-KR", "fr-FR", "de", "es-419"] {
+            XCTAssertEqual(Language.preferred(from: [code, "zh-Hans-CN"]), .english, code)
+        }
+        XCTAssertEqual(Language.preferred(from: []), .english)
+    }
+
     func testCountsAndDates() {
         XCTAssertEqual(plural(1, "item"), "1 item")
         XCTAssertEqual(plural(3, "item"), "3 items")

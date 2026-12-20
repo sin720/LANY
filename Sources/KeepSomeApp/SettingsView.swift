@@ -3,7 +3,7 @@ import AppKit
 import KeepSomeCore
 import SwiftUI
 
-/// “去留 › 设置…”（⌘,）。改动立刻生效，没有“保存”按钮。
+/// “LANY › 设置…”（⌘,）。改动立刻生效，没有“保存”按钮。
 struct SettingsView: View {
     let model: AppModel
     @Binding var idleDays: Int
@@ -23,7 +23,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Block(title: L("外观", "Appearance")) {
                         SettingRow(L("语言 / Language", "Language / 语言"),
-                                   L("立即生效。菜单栏里由系统提供的项目，下次打开时更换", "Applies right away. Menu items provided by macOS change the next time you open KeepSome")) {
+                                   L("立即生效。菜单栏里由系统提供的项目，下次打开时更换", "Applies right away. Menu items provided by macOS change the next time you open LANY")) {
                             Choices(title: L("语言", "Language"), options: Language.allCases.map { ($0, $0.title) }, selection: $language)
                                 // 清理进行到一半时不换，免得同一个窗口里两种文字。
                                 .disabled(model.cleanup != nil)
@@ -43,14 +43,14 @@ struct SettingsView: View {
                             Toggle(L("检查登录项", "Check login items"), isOn: $checkLoginItems).toggleStyle(OnOffStyle())
                         }
                         if checkLoginItems, model.loginItemsFailed {
-                            NoticeRow(tag: L("没有读到", "Not read"), text: L("请在“自动化”里允许“去留（KeepSome）”控制“System Events”，再重新扫描", "Allow KeepSome to control System Events under Automation, then scan again")) {
+                            NoticeRow(tag: L("没有读到", "Not read"), text: L("请在“自动化”里允许“LANY”控制“System Events”，再重新扫描", "Allow LANY to control System Events under Automation, then scan again")) {
                                 Button(L("打开系统设置", "Open System Settings")) { openPrivacySettings("Privacy_Automation") }.buttonStyle(.wordLink)
                             }
                             .ruled()
                         }
                     }
                     Block(title: L("系统权限", "Permissions")) {
-                        SettingRow(L("App 管理", "App Management"), L("卸载其他开发者的应用时，macOS 可能要求先允许“去留（KeepSome）”", "macOS may ask you to allow KeepSome before it can uninstall other developers' apps")) {
+                        SettingRow(L("App 管理", "App Management"), L("卸载其他开发者的应用时，macOS 可能要求先允许“LANY”", "macOS may ask you to allow LANY before it can uninstall other developers' apps")) {
                             Button(L("打开系统设置", "Open System Settings")) { openPrivacySettings("Privacy_AppBundles") }.buttonStyle(.block)
                         }
                     }

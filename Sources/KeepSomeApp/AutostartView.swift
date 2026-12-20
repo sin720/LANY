@@ -28,7 +28,7 @@ struct AutostartView: View {
             notice
             if active.isEmpty, disabled.isEmpty, broken.isEmpty {
                 if model.search.isEmpty {
-                    EmptyNote(title: L("没有找到自启项", "No Autostart Items"), note: L("已收录的 AI 工具都没有设置自启", "None of the AI tools KeepSome knows start on their own"))
+                    EmptyNote(title: L("没有找到自启项", "No Autostart Items"), note: L("已收录的 AI 工具都没有设置自启", "None of the AI tools LANY knows start on their own"))
                 } else {
                     EmptyNote.search(model.search)
                 }

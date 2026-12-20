@@ -18,7 +18,7 @@ struct SettingsButton: View {
 enum Launcher {
     /// 系统菜单的语言在应用启动时就定下来了，所以要赶在它之前设好。
     @MainActor static func main() {
-        Language.current = UserDefaults.standard.string(forKey: KeepSomeApp.languageKey).flatMap(Language.init) ?? .chinese
+        Language.current = UserDefaults.standard.string(forKey: KeepSomeApp.languageKey).flatMap(Language.init) ?? .system
         useSystemMenus(in: .current)
         KeepSomeApp.main()
     }
@@ -36,7 +36,8 @@ struct KeepSomeApp: App {
     @AppStorage("checkLoginItems") private var checkLoginItems = false
     @AppStorage("showSidebar") private var showSidebar = true
     @AppStorage("appearance") private var appearance = Appearance.system
-    @AppStorage(KeepSomeApp.languageKey) private var language = Language.chinese
+    // 没有手动选过时，用启动时按系统语言定下的那一种。
+    @AppStorage(KeepSomeApp.languageKey) private var language = Language.current
 
     private var languageChoice: Binding<Language> {
         Binding(get: { language }, set: { new in
@@ -49,11 +50,11 @@ struct KeepSomeApp: App {
     }
 
     var body: some Scene {
-        Window(L("去留", "KeepSome"), id: "main") {
+        Window("LANY", id: "main") {
             ContentView(model: model, idleDays: $idleDays, checkLoginItems: $checkLoginItems, showSidebar: showSidebar)
                 .frame(minWidth: 980, minHeight: 560)
                 .onChange(of: appearance, initial: true) { appearance.apply() }
-                .navigationTitle(L("去留", "KeepSome"))
+                .navigationTitle("LANY")
                 // 换语言后整个重建，并重新扫描：扫描结果里也有文字。
                 .id(language)
         }

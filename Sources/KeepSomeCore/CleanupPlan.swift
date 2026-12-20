@@ -117,7 +117,7 @@ struct PathGuard {
         guard path.hasPrefix("/"), !parts.contains(where: { $0.isEmpty || $0 == "." || $0 == ".." }) else { return L("路径不规范", "The path is unusual") }
         guard let identity = FileIdentity(path) else { return L("已经不存在", "It no longer exists") }
         if identity.isLink, !allowsLink { return L("这是一个链接，实际内容在别处，请手动处理", "This is a link and the content is elsewhere. Please handle it yourself") }
-        if !isAllowedPlace(path) { return L("不在允许处理的位置", "It is outside the places KeepSome may change") }
+        if !isAllowedPlace(path) { return L("不在允许处理的位置", "It is outside the places LANY may change") }
         guard let parent = Self.realPath((path as NSString).deletingLastPathComponent) else { return L("无法确认实际位置", "Its real location could not be confirmed") }
         // 上级目录可能是链接，确认实际位置仍然在允许的范围里。
         let realHome = Self.realPath(home) ?? home
@@ -161,7 +161,7 @@ struct PathGuard {
     func expand(_ path: String) -> String { path.hasPrefix("~/") ? home + path.dropFirst(1) : path }
 
     /// 只看归属和权限位。`access()` 对受“App 管理”保护的应用也会返回失败，
-    /// 但那不需要管理员权限，用户允许“去留”管理应用即可。
+    /// 但那不需要管理员权限，用户允许“LANY”管理应用即可。
     static func isWritable(_ path: String) -> Bool {
         var info = stat()
         guard stat(path, &info) == 0 else { return false }

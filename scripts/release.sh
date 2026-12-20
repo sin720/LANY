@@ -13,10 +13,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-APP="dist/KeepSome.app"
+APP="dist/LANY.app"
 if [[ "${DRY_RUN:-}" == 1 ]]; then
     SIGN_IDENTITY="-"
-    GITHUB_REPO="${GITHUB_REPO:-example/keepsome}"
+    GITHUB_REPO="${GITHUB_REPO:-example/LANY}"
     BUNDLE_ID="${BUNDLE_ID:-local.keepsome.app}"
 else
     for name in SIGN_IDENTITY NOTARY_PROFILE BUNDLE_ID GITHUB_REPO; do
@@ -34,14 +34,14 @@ swift run keepsome rules check Sources/KeepSomeCore/Resources/rules.json
 UNIVERSAL=1 ./scripts/build-app.sh
 
 VERSION="$(plutil -extract CFBundleShortVersionString raw "$APP/Contents/Info.plist")"
-ZIP="dist/KeepSome-$VERSION.zip"
-rm -f dist/KeepSome-*.zip dist/keepsome.rb
+ZIP="dist/LANY-$VERSION.zip"
+rm -f dist/LANY-*.zip dist/lany.rb
 
 if [[ "${DRY_RUN:-}" == 1 ]]; then
     echo "试运行：跳过公证，这个安装包不能发布。"
 else
     # 公证没通过时脚本会停在这里，不会留下看似可用的安装包。
-    UPLOAD="$(mktemp -d)/KeepSome.zip"
+    UPLOAD="$(mktemp -d)/LANY.zip"
     ditto -c -k --keepParent "$APP" "$UPLOAD"
     xcrun notarytool submit "$UPLOAD" --keychain-profile "$NOTARY_PROFILE" --wait
     xcrun stapler staple "$APP"
@@ -50,20 +50,19 @@ fi
 ditto -c -k --keepParent "$APP" "$ZIP"
 
 SHA="$(shasum -a 256 "$ZIP" | cut -d' ' -f1)"
-cat > dist/keepsome.rb <<CASK
-cask "keepsome" do
+cat > dist/lany.rb <<CASK
+cask "lany" do
   version "$VERSION"
   sha256 "$SHA"
 
-  url "https://github.com/$GITHUB_REPO/releases/download/v#{version}/KeepSome-#{version}.zip"
-  name "KeepSome"
-  name "去留"
+  url "https://github.com/$GITHUB_REPO/releases/download/v#{version}/LANY-#{version}.zip"
+  name "LANY"
   desc "See which AI tools are installed and clean up the ones you no longer use"
   homepage "https://github.com/$GITHUB_REPO"
 
   depends_on macos: :sonoma
 
-  app "KeepSome.app"
+  app "LANY.app"
 
   zap trash: [
     "~/Library/Application Support/KeepSome",
@@ -72,4 +71,4 @@ cask "keepsome" do
 end
 CASK
 echo "安装包：$ZIP"
-echo "Homebrew 配置：dist/keepsome.rb"
+echo "Homebrew 配置：dist/lany.rb"
