@@ -80,9 +80,11 @@ struct SheetHeader: View {
     /// 右边说明和数字实际占的宽度，标题要给它让位。
     @State private var sideWidth = 0.0
 
-    /// 标题的字顶离上边、字底离下边的距离。
-    private static let top = 10.0
-    private static let bottom = 14.0
+    /// 标题的字顶离上边、字底离下边的距离。留得宽一些，几页叠在一起才不挤。
+    private static let top = 16.0
+    private static let bottom = 18.0
+    /// 收起时露出字的上面多少，剩下的被下一页压住。
+    private static let shown = 0.8
     private static let inset = 20.0
     /// 编号占的宽度，和目录里数量圆点那一列一样宽，标题才和目录的字对齐。
     private static let column = 38.0
@@ -95,8 +97,8 @@ struct SheetHeader: View {
         let room = max(width - Self.inset * 2 - Self.column - sideWidth - 28, 160)
         let natural = Typesetting.width(heading.title, size: full)
         let size = max((natural > room ? full * room / natural * 0.98 : full).rounded(.down), 20)
-        // 收起时缩小一号，露出字的上面七成，剩下的被下一页压住。
-        let scale = isOpen ? 1 : min((strip - Self.top) / (ink * 0.7) / size, 1)
+        // 收起时缩小一号，只露出字的上面一截。
+        let scale = isOpen ? 1 : min((strip - Self.top) / (ink * Self.shown) / size, 1)
 
         // 底板的高度是定死的，上面的内容都盖在它上面，谁也撑不动它。
         fill

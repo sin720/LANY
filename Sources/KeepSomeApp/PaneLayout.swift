@@ -12,7 +12,7 @@ enum Pane: String {
 
     var standard: Double {
         switch self {
-        case .masthead: return 120
+        case .masthead: return 128
         case .sidebar: return 264
         case .inspector: return 316
         }
@@ -33,7 +33,7 @@ struct PaneLayout {
     /// 窗口最上面放搜索和红绿灯的一条。
     static let bar = 34.0
     /// 没展开的页露出来的高度。
-    static let strip = 46.0
+    static let strip = 60.0
 
     let window: CGSize
     let hasSidebar: Bool
