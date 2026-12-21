@@ -145,7 +145,7 @@ Drag the edges of the header, sidebar and details pane to resize them.
 
 ### Settings
 
-<img src="docs/images/en/settings.png" width="500" alt="Settings: language, colors, idle limit, login items and permissions">
+<img src="docs/images/en/settings.png" width="500" alt="Settings: language, colors, theme, idle limit, login items and permissions">
 
 Change the language, the colors (light or dark) and the theme (the colors of the four page headers: Tonal, Muted or Bold), set how long a tool can go unused before it counts as idle (30, 60, 90 or 180 days), choose whether to check login items, and bring back suggestions for tools you chose to keep. Changes apply right away.
 
