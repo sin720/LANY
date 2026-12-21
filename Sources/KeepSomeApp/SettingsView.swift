@@ -10,8 +10,8 @@ struct SettingsView: View {
     @Binding var checkLoginItems: Bool
     @Binding var showSidebar: Bool
     @Binding var appearance: Appearance
+    @Binding var theme: Theme
     @Binding var language: Language
-
 
     private static let rules = try? RuleLibrary.bundled()
     private static let records = "~/Library/Application Support/KeepSome"
@@ -31,7 +31,10 @@ struct SettingsView: View {
                         SettingRow(L("配色", "Colors")) {
                             Choices(title: L("配色", "Colors"), options: Appearance.allCases.map { ($0, $0.title) }, selection: $appearance)
                         }
-                        SettingRow(L("显示目录", "Show sidebar"), L("主窗口左侧的分类目录", "The list of categories on the left of the main window")) {
+                        SettingRow(L("主题", "Theme"), L("四页页头的颜色", "The colors of the four page headers")) {
+                            ThemeChoices(selection: $theme)
+                        }
+                        SettingRow(L("显示目录", "Show sidebar"), L("“工具”页左侧的分类目录", "The list of categories on the left of the Tools page")) {
                             Toggle(L("显示目录", "Show sidebar"), isOn: $showSidebar).toggleStyle(OnOffStyle())
                         }
                     }
@@ -87,7 +90,7 @@ struct SettingsView: View {
             .padding(.horizontal, 20).padding(.bottom, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .frame(height: 112, alignment: .bottom)
-            .background { Hide() }
+            .background(Color.coal)
             .overlay { WindowDragArea().accessibilityHidden(true) }
     }
 
@@ -187,6 +190,33 @@ private struct Choices<Value: Hashable>: View {
         }
         .overlay(Rectangle().strokeBorder(Color.ink, lineWidth: 1))
         .accessibilityElement(children: .contain).accessibilityLabel(title)
+    }
+}
+
+/// 选主题。每个选项前面排着这个主题四页的颜色。
+private struct ThemeChoices: View {
+    @Binding var selection: Theme
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(Theme.allCases, id: \.self) { theme in
+                let selected = theme == selection
+                Button { selection = theme } label: {
+                    HStack(spacing: 7) {
+                        HStack(spacing: 0) {
+                            ForEach(Sheet.allCases) { theme.fill($0).frame(width: 6, height: 12) }
+                        }
+                        .overlay(Rectangle().strokeBorder(Color.onMarker.opacity(0.35), lineWidth: 0.5))
+                        Text(theme.title).label(12).foregroundStyle(selected ? Color.onMarker : .quiet)
+                    }
+                    .padding(.horizontal, 10).frame(height: 24)
+                    .background(selected ? Color.marker : .clear).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain).accessibilityLabel(theme.title).accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }
+        .overlay(Rectangle().strokeBorder(Color.ink, lineWidth: 1))
+        .accessibilityElement(children: .contain).accessibilityLabel(L("主题", "Theme"))
     }
 }
 

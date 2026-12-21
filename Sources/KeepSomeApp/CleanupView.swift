@@ -83,7 +83,7 @@ struct CleanupSheet: View {
         }
         .foregroundStyle(Color.chalk)
         .padding(.horizontal, 20).padding(.vertical, 16)
-        .background { Hide() }
+        .background(Color.coal)
     }
 
     private var review: some View {

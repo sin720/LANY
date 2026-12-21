@@ -3,11 +3,26 @@ import KeepSomeCore
 import Foundation
 import Observation
 
+/// 层叠的几页，一页一项功能。顺序就是从后到前叠放的顺序。
+enum Sheet: Int, CaseIterable, Identifiable {
+    case tools, advice, autostart, history
+
+    var id: Int { rawValue }
+    /// 印在页头左上角的编号。
+    var number: String { "0\(rawValue + 1)" }
+    var name: String {
+        switch self {
+        case .tools: return L("工具", "Tools")
+        case .advice: return L("去留建议", "Suggestions")
+        case .autostart: return L("开机自启", "Autostart")
+        case .history: return L("清理记录", "Cleanup Log")
+        }
+    }
+}
+
+/// “工具”页左侧目录里的一项。
 enum SidebarItem: Hashable {
     case filter(ToolFilter)
-    case advice
-    case autostart
-    case history
     case unlisted
 }
 
@@ -21,7 +36,9 @@ final class AppModel {
     /// 用户要求检查登录项，但系统没有返回结果，通常是没有授权。
     private(set) var loginItemsFailed = false
 
-    var sidebar: SidebarItem? = .filter(.all)
+    /// 现在展开的是哪一页。
+    var sheet = Sheet.tools
+    var sidebar = SidebarItem.filter(.all)
     var search = ""
     /// 每加一次，搜索框就获得一次焦点。
     var searchRequests = 0

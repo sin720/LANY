@@ -139,19 +139,22 @@ This page lists everything that opens at login or runs in the background. Turnin
 |---|---|
 | ![Dark mode](docs/images/en/dark.png) | ![Chinese interface](docs/images/advice.png) |
 
+The main window is a stack of four pages: Tools, Suggestions, Autostart and Cleanup Log. A page that is not open shows only the top strip of its header. Click the strip to open it, or press ⌘1 to ⌘4.
+
 Drag the edges of the header, sidebar and details pane to resize them.
 
 ### Settings
 
 <img src="docs/images/en/settings.png" width="500" alt="Settings: language, colors, idle limit, login items and permissions">
 
-Change the language and colors, set how long a tool can go unused before it counts as idle (30, 60, 90 or 180 days), choose whether to check login items, and bring back suggestions for tools you chose to keep. Changes apply right away.
+Change the language, the colors (light or dark) and the theme (the colors of the four page headers: Tonal, Muted or Bold), set how long a tool can go unused before it counts as idle (30, 60, 90 or 180 days), choose whether to check login items, and bring back suggestions for tools you chose to keep. Changes apply right away.
 
 | Shortcut | Action |
 |---|---|
 | ⌘F | Search |
 | ⌘R | Scan again |
-| ⌃⌘S | Show or hide the sidebar |
+| ⌘1 to ⌘4 | Go to Tools, Suggestions, Autostart or Cleanup Log |
+| ⌃⌘S | Show or hide the sidebar on the Tools page |
 | ⌘, | Open Settings |
 
 ## What each status means

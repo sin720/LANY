@@ -36,6 +36,7 @@ struct KeepSomeApp: App {
     @AppStorage("checkLoginItems") private var checkLoginItems = false
     @AppStorage("showSidebar") private var showSidebar = true
     @AppStorage("appearance") private var appearance = Appearance.system
+    @AppStorage(Theme.key) private var theme = Theme.standard
     // 没有手动选过时，用启动时按系统语言定下的那一种。
     @AppStorage(KeepSomeApp.languageKey) private var language = Language.current
 
@@ -52,7 +53,7 @@ struct KeepSomeApp: App {
     var body: some Scene {
         Window("LANY", id: "main") {
             ContentView(model: model, idleDays: $idleDays, checkLoginItems: $checkLoginItems, showSidebar: showSidebar)
-                .frame(minWidth: 980, minHeight: 560)
+                .frame(minWidth: 980, minHeight: 600)
                 .onChange(of: appearance, initial: true) { appearance.apply() }
                 .navigationTitle("LANY")
                 // 换语言后整个重建，并重新扫描：扫描结果里也有文字。
@@ -75,17 +76,25 @@ struct KeepSomeApp: App {
                 }
                 Toggle(L("检查登录项", "Check Login Items"), isOn: $checkLoginItems)
                 Divider()
+                // 层叠的几页，⌘1 到 ⌘4 直接翻到那一页。
+                ForEach(Sheet.allCases) { sheet in
+                    Button(sheet.name) { model.sheet = sheet }.keyboardShortcut(KeyEquivalent(Character("\(sheet.rawValue + 1)")))
+                }
+                Divider()
                 Button(showSidebar ? L("隐藏目录", "Hide Sidebar") : L("显示目录", "Show Sidebar")) { showSidebar.toggle() }
                     .keyboardShortcut("s", modifiers: [.command, .control])
                 Picker(L("外观", "Appearance"), selection: $appearance) {
                     ForEach(Appearance.allCases, id: \.self) { Text($0.title).tag($0) }
+                }
+                Picker(L("主题", "Theme"), selection: $theme) {
+                    ForEach(Theme.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
             }
         }
 
         // 系统的 Settings 窗口去不掉标题栏，所以用普通窗口，菜单和快捷键自己接。
         Window(L("设置", "Settings"), id: SettingsButton.window) {
-            SettingsView(model: model, idleDays: $idleDays, checkLoginItems: $checkLoginItems, showSidebar: $showSidebar, appearance: $appearance, language: languageChoice)
+            SettingsView(model: model, idleDays: $idleDays, checkLoginItems: $checkLoginItems, showSidebar: $showSidebar, appearance: $appearance, theme: $theme, language: languageChoice)
                 .navigationTitle(L("设置", "Settings"))
                 .id(language)
         }

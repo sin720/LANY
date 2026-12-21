@@ -13,6 +13,16 @@ struct Typeface {
     let regular: String
     /// 基线以下的高度，以字号为单位。不同版本差很多，对齐时要用。
     let descent: CGFloat
+    /// 大写字母的高度，汉字的顶和底离基线多远，g 的尾巴有多长，都以字号为单位。
+    /// 页头的大字靠它们顶对齐。各版本的汉字高低不一样，所以直接量字形。
+    private let capHeight: CGFloat
+    private let hanTop: CGFloat
+    private let hanDrop: CGFloat
+    private let tail: CGFloat
+    /// 标题的字顶到基线有多高。西文看大写字母，中文看汉字。
+    var titleRise: CGFloat { Language.current == .english ? capHeight : hanTop }
+    /// 标题的字底算在基线以下多少。西文只给 g、y 的尾巴留一部分，其余伸进下边的留白。
+    var titleDrop: CGFloat { Language.current == .english ? max(tail - 0.1, 0) : hanDrop }
     /// 数字“1”和其他数字一样宽。
     let hasEqualDigits: Bool
     /// 西文字身比一般字体宽出来的部分，大字要多收这么多。1.0 版明显偏宽，3.0 起正常。
@@ -26,6 +36,21 @@ struct Typeface {
         self.regular = regular
         let font = NSFont(name: bold, size: 1000)
         descent = abs(font?.descender ?? -213) / 1000
+        capHeight = (font?.capHeight ?? 714) / 1000
+        /// 几个字的字形合起来的上下范围。字体里没有这些字时没有结果。
+        func ink(_ text: String) -> CGRect? {
+            guard let font else { return nil }
+            var characters = Array(text.utf16)
+            var glyphs = [CGGlyph](repeating: 0, count: characters.count)
+            guard CTFontGetGlyphsForCharacters(font as CTFont, &characters, &glyphs, characters.count) else { return nil }
+            return CTFontGetBoundingRectsForGlyphs(font as CTFont, .horizontal, &glyphs, nil, glyphs.count)
+        }
+        // 没有汉字的字体会退回系统字体，按常见的高度估。
+        // 取几个高低不同的字：国清具录全自。写成编码，免得被当成没配英文的界面文字。
+        let han = ink("\u{56FD}\u{6E05}\u{5177}\u{5F55}\u{5168}\u{81EA}")
+        hanTop = han.map { $0.maxY / 1000 } ?? 0.84
+        hanDrop = han.map { -$0.minY / 1000 } ?? 0.08
+        tail = ink("g").map { -$0.minY / 1000 } ?? 0.21
         func width(_ text: String) -> CGFloat { (text as NSString).size(withAttributes: font.map { [.font: $0] }).width }
         hasEqualDigits = abs(width("1") - width("0")) < 1
         latinSlack = max(0, width("n") / 1000 - 0.58) * 0.22

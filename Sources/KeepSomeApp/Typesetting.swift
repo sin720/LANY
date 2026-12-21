@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // 大字的字距。同一个比例不能用在所有字上：字越大越要收紧，小字收紧就会粘连；
 // 中文字身自带空隙，收紧量和西文不同；括号、数字 1 和全角标点还要单独处理。
+import AppKit
 import SwiftUI
 
 enum Typesetting {
@@ -35,18 +36,37 @@ enum Typesetting {
         return value
     }
 
-    static func attributed(_ text: String, size: CGFloat) -> AttributedString {
+    /// 每个字和它后面要加的间距。
+    private static func pieces(_ text: String, size: CGFloat) -> [(character: Character, kern: CGFloat?)] {
         // 大字里的全角括号太空，统一换成半角。换行时也从空格处断开。
         let characters = Array(text.replacingOccurrences(of: "（", with: " (").replacingOccurrences(of: "）", with: ")"))
-        var result = AttributedString()
-        for (index, character) in characters.enumerated() {
-            var piece = AttributedString(String(character))
+        return characters.enumerated().map { index, character in
             // 最后一个字后面不加，右对齐时才能贴齐边线。
-            if index + 1 < characters.count { piece.kern = gap(character, characters[index + 1], size: size) * size }
+            (character, index + 1 < characters.count ? gap(character, characters[index + 1], size: size) * size : nil)
+        }
+    }
+
+    static func attributed(_ text: String, size: CGFloat) -> AttributedString {
+        var result = AttributedString()
+        for (character, kern) in pieces(text, size: size) {
+            var piece = AttributedString(String(character))
+            piece.kern = kern
             result += piece
         }
         result.font = .display(size)
         return result
+    }
+
+    /// 一行大字排出来有多宽。页头的标题放不下时，靠它提前算出该缩到多大。
+    static func width(_ text: String, size: CGFloat) -> CGFloat {
+        let font = NSFont(name: Typeface.current.bold, size: size) ?? .boldSystemFont(ofSize: size)
+        let line = NSMutableAttributedString()
+        for (character, kern) in pieces(text, size: size) {
+            var attributes: [NSAttributedString.Key: Any] = [.font: font]
+            if let kern { attributes[.kern] = kern }
+            line.append(NSAttributedString(string: String(character), attributes: attributes))
+        }
+        return ceil(line.size().width)
     }
 }
 

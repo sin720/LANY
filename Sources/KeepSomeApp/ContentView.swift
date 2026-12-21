@@ -13,7 +13,9 @@ struct ContentView: View {
     @State private var window = CGSize(width: 1200, height: 820)
     @AppStorage(Pane.masthead.rawValue) private var mastheadHeight = Pane.masthead.standard
     @AppStorage(Pane.sidebar.rawValue) private var sidebarWidth = Pane.sidebar.standard
+    @AppStorage(Theme.key) private var theme = Theme.standard
     @AppStorage(Pane.inspector.rawValue) private var inspectorWidth = Pane.inspector.standard
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var layout: PaneLayout {
         PaneLayout(window: window, hasSidebar: showSidebar, hasInspector: showInspector && hasDetails)
@@ -28,37 +30,8 @@ struct ContentView: View {
         Group {
             if let report = model.report {
                 VStack(spacing: 0) {
-                    Masthead(heading: PageHeading(model: model, report: report), height: layout.masthead(mastheadHeight))
-                    PaneDivider(title: L("顶栏高度", "Header Height"), edge: .top, size: layout.masthead(mastheadHeight)) {
-                        mastheadHeight = layout.masthead($0)
-                    }
-                    HStack(spacing: 0) {
-                        if showSidebar {
-                            VStack(spacing: 0) {
-                                IndexColumn(model: model, report: report)
-                                SettingsRow()
-                            }
-                            .frame(width: layout.sidebar(sidebarWidth, inspector: inspectorWidth))
-                            PaneDivider(title: L("侧边栏宽度", "Sidebar Width"), edge: .leading, size: layout.sidebar(sidebarWidth, inspector: inspectorWidth)) {
-                                sidebarWidth = layout.sidebar($0, inspector: inspectorWidth)
-                            }
-                        }
-                        VStack(spacing: 0) {
-                            controls
-                            Rule()
-                            page(report)
-                        }
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        if showInspector, let tool = model.selectedTool {
-                            PaneDivider(title: L("详情栏宽度", "Details Width"), edge: .trailing, size: layout.inspector(inspectorWidth)) {
-                                inspectorWidth = layout.inspector($0)
-                            }
-                            Inspector(tool: tool, names: model.ruleNames, isPlanning: model.isPlanning) { tool, mode in
-                                Task { await model.prepareCleanup(tool, mode: mode) }
-                            }
-                            .frame(width: layout.inspector(inspectorWidth))
-                        }
-                    }
+                    bar
+                    stack(report)
                 }
             } else if let message = model.errorMessage {
                 Cover(title: L("扫描失败", "Scan Failed"), note: message) { Task { await rescan() } }
@@ -66,11 +39,14 @@ struct ContentView: View {
                 Cover(title: L("正在扫描", "Scanning"), note: L("只读取应用和文件的信息，不联网，也不读取聊天内容", "Only reads information about apps and files\nNever goes online or reads your chats"))
             }
         }
+        // 先撑满再量：窗口没有标题栏，内容要一直铺到最上面，量到的才是整个窗口。
+        // 下限写成 0，窗口缩小时这一层才跟着缩，不会被里面按旧尺寸排好的内容撑住。
+        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .top)
         .background(Color.ground)
         .foregroundStyle(Color.ink)
         .tint(.ink)
-        .ignoresSafeArea()
         .onGeometryChange(for: CGSize.self) { $0.size } action: { window = $0 }
+        .ignoresSafeArea()
         .sheet(item: $model.cleanup) { session in
             // 窗口矮时弹窗跟着变矮，底部按钮才不会被切掉。
             CleanupSheet(session: session, height: min(620, window.height - 48)) {
@@ -94,19 +70,84 @@ struct ContentView: View {
     /// 没选工具时详情栏不占位置，列表可以显示全部列。
     private var hasDetails: Bool { model.selectedTool != nil }
 
-    @ViewBuilder private func page(_ report: ScanReport) -> some View {
-        switch model.sidebar {
-        case .unlisted: UnlistedView(apps: report.unlistedApps, search: model.search)
+    // MARK: 层叠的几页
+
+    /// 每一页都是完整的一张，后一页压着前一页，只让它露出页头最上面的一条。
+    /// 排在展开那一页后面的几页退到窗口底部，同样只露一条。点哪一条，哪一页就展开。
+    private func stack(_ report: ScanReport) -> some View {
+        let layout = layout
+        let header = layout.masthead(mastheadHeight)
+        return ZStack(alignment: .top) {
+            ForEach(Sheet.allCases) { sheet in
+                let isOpen = sheet == model.sheet
+                VStack(spacing: 0) {
+                    SheetHeader(sheet: sheet, heading: PageHeading(sheet: sheet, model: model, report: report), isOpen: isOpen,
+                                height: header, strip: PaneLayout.strip, width: window.width) { model.sheet = sheet }
+                    PaneDivider(title: L("页头高度", "Header Height"), edge: .top, size: header, active: isOpen) {
+                        mastheadHeight = layout.masthead($0)
+                    }
+                    page(sheet, report, isOpen: isOpen)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(Color.ground)
+                        // 压在下面的页看不见，也不该被旁白读到。
+                        .accessibilityHidden(!isOpen)
+                }
+                .frame(height: layout.openSheet)
+                .offset(y: layout.offset(of: sheet, open: model.sheet))
+            }
+        }
+        .frame(height: layout.stack, alignment: .top)
+        .clipped()
+        .animation(reduceMotion ? nil : .snappy(duration: 0.42), value: model.sheet)
+    }
+
+    @ViewBuilder private func page(_ sheet: Sheet, _ report: ScanReport, isOpen: Bool) -> some View {
+        switch sheet {
+        case .tools: tools(report, isOpen: isOpen)
         case .advice: AdviceView(model: model, report: report)
-        case .history: HistoryView(model: model) { await rescan() }
         case .autostart: AutostartView(model: model, report: report, idleDays: idleDays, checkLoginItems: $checkLoginItems)
-        case .filter, nil: ToolTable(model: model)
+        case .history: HistoryView(model: model) { await rescan() }
         }
     }
 
-    private var controls: some View {
+    private func tools(_ report: ScanReport, isOpen: Bool) -> some View {
+        let layout = layout
+        return HStack(spacing: 0) {
+            if showSidebar {
+                IndexColumn(model: model, report: report)
+                    .frame(width: layout.sidebar(sidebarWidth, inspector: inspectorWidth))
+                PaneDivider(title: L("侧边栏宽度", "Sidebar Width"), edge: .leading, size: layout.sidebar(sidebarWidth, inspector: inspectorWidth), active: isOpen) {
+                    sidebarWidth = layout.sidebar($0, inspector: inspectorWidth)
+                }
+            }
+            Group {
+                if model.sidebar == .unlisted {
+                    UnlistedView(apps: report.unlistedApps, search: model.search)
+                } else {
+                    ToolTable(model: model)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if showInspector, let tool = model.selectedTool {
+                PaneDivider(title: L("详情栏宽度", "Details Width"), edge: .trailing, size: layout.inspector(inspectorWidth), active: isOpen) {
+                    inspectorWidth = layout.inspector($0)
+                }
+                Inspector(tool: tool, names: model.ruleNames, isPlanning: model.isPlanning) { tool, mode in
+                    Task { await model.prepareCleanup(tool, mode: mode) }
+                }
+                .frame(width: layout.inspector(inspectorWidth))
+            }
+        }
+    }
+
+    // MARK: 顶栏
+
+    /// 窗口最上面的一条：搜索和每一页都用得到的几个操作。
+    /// 底色跟第一页走，和第一页的页头连成一片；里面的控件按这个底色是深是浅来取色。
+    private var bar: some View {
         HStack(alignment: .firstTextBaseline, spacing: 20) {
-            SearchField(text: $model.search, requests: model.searchRequests)
+            SearchField(text: $model.search, requests: model.searchRequests).frame(maxWidth: 340)
+            Spacer(minLength: 0)
             Menu {
                 Picker(L("闲置标准", "Idle After"), selection: $idleDays) {
                     ForEach(idleDayOptions, id: \.self) { Text(L("\($0) 天没用算闲置", "Idle after \($0) days")).tag($0) }
@@ -119,113 +160,22 @@ struct ContentView: View {
             .help(L("超过多少天没打开算闲置", "How many days without opening count as idle"))
             Button(model.isScanning ? L("正在扫描…", "Scanning…") : L("重新扫描", "Scan Again")) { Task { await rescan() } }
                 .buttonStyle(.word).disabled(model.isScanning).help(L("重新扫描（⌘R）", "Scan Again (⌘R)"))
-            if hasDetails {
+            if model.sheet == .tools, hasDetails {
                 Button(showInspector ? L("收起详情", "Hide Details") : L("展开详情", "Show Details")) { showInspector.toggle() }.buttonStyle(.word)
             }
-            // 平时入口在目录底部，目录隐藏时才放到这里。
-            if !showSidebar { SettingsButton(title: L("设置", "Settings")).buttonStyle(.word).help(L("设置（⌘,）", "Settings (⌘,)")) }
+            SettingsButton(title: L("设置", "Settings")).buttonStyle(.word).help(L("设置（⌘,）", "Settings (⌘,)"))
         }
-        .padding(.horizontal, 20).frame(height: 42)
+        // 左边让出红绿灯的位置。
+        .padding(.leading, 84).padding(.trailing, 20)
+        .frame(height: PaneLayout.bar)
+        // 空着的地方用来拖动窗口。
+        .background { theme.fill(.tools).overlay { WindowDragArea().accessibilityHidden(true) } }
+        .foregroundStyle(Color.ink)
+        .environment(\.colorScheme, theme.scheme(.tools))
     }
 }
 
-// MARK: 页头
-
-struct PageHeading {
-    struct Figure: Identifiable {
-        let title: String
-        let bytes: Int64
-        var id: String { title }
-    }
-    var title: String
-    var note: String
-    var figures: [Figure] = []
-
-    @MainActor init(model: AppModel, report: ScanReport) {
-        let review = Figure(title: L("可以考虑清理", "Could Be Freed"), bytes: report.reviewBytes(keeping: model.keptAdvice))
-        switch model.sidebar {
-        case .advice:
-            title = L("去留建议", "Suggestions")
-            note = L("只根据使用记录和官方公告给出，去还是留由你决定", "Based only on usage records and official notices\nWhat stays is up to you")
-            figures = [review]
-        case .autostart:
-            title = L("开机自启", "Autostart")
-            note = L("登录后自动打开，或在后台定期运行的项目。停用只关掉自启，不会卸载应用", "Opens at login or runs in the background\nTurning it off does not uninstall the app")
-        case .history:
-            title = L("清理记录", "Cleanup Log")
-            note = L("清空废纸篓之前，移走的内容都可以放回原处", "Anything removed can be put back\nuntil you empty the Trash")
-        case .unlisted:
-            title = L("规则库未收录", "Not in Library")
-            note = L("名称或标识像 AI 工具，但规则库还不认识，所以没有统计", "They look like AI tools\nbut the rule library doesn't know them yet\nso they are not counted")
-        case .filter, nil:
-            let filter = model.filter
-            title = filter.title
-            note = filter.explanation(idleDays: report.idleDays)
-            switch filter {
-            case .all: figures = [review, Figure(title: L("现在占用内存", "Memory in Use"), bytes: report.memory(for: .all))]
-            case .running: figures = [Figure(title: L("现在占用内存", "Memory in Use"), bytes: report.memory(for: filter))]
-            default: figures = [Figure(title: L("占用空间", "Disk Space"), bytes: report.bytes(for: filter))]
-            }
-        }
-    }
-}
-
-struct Masthead: View {
-    let heading: PageHeading
-    let height: Double
-
-    /// 标题和数字跟着页头的高度缩放。
-    private var titleSize: Double { (height * 0.56).rounded() }
-    private var figureSize: Double { min(max(height * 0.22, 24), 56).rounded() }
-
-    var body: some View {
-        HStack(alignment: .bottom, spacing: 24) {
-            Text(display: heading.title, titleSize).lineLimit(1).minimumScaleFactor(0.5)
-                .accessibilityAddTraits(.isHeader)
-                // 汉字左右和下方自带空隙，往回收一点，字的边缘才和目录、右侧数字对齐。
-                .padding(.leading, -titleSize * 0.02).padding(.bottom, -titleSize * (Typeface.current.descent - 0.08))
-            Spacer(minLength: 0)
-            // 页头压得太矮时放不下说明，先保住数字。
-            ViewThatFits(in: .vertical) {
-                VStack(alignment: .trailing, spacing: 0) {
-                    note
-                    Spacer(minLength: 10)
-                    figures
-                }
-                if heading.figures.isEmpty { note } else { figures }
-            }
-            .frame(maxHeight: .infinity, alignment: .bottomTrailing)
-            .padding(.top, 20)
-        }
-        .foregroundStyle(Color.chalk)
-        .padding(.horizontal, 20).padding(.bottom, 14)
-        .frame(height: height)
-        .background { Hide() }
-        // 页头没有可点的内容，整块都用来拖动窗口。
-        .overlay { WindowDragArea().accessibilityHidden(true) }
-    }
-
-    private var note: some View {
-        // 按标点断行，不在词中间折断。
-        Text(heading.note.components(separatedBy: ["，", "。"]).joined(separator: "\n")).label(12).multilineTextAlignment(.trailing).lineSpacing(1)
-            .fixedSize()
-            .accessibilityLabel(heading.note)
-    }
-
-    private var figures: some View {
-        HStack(alignment: .bottom, spacing: 24) {
-            ForEach(heading.figures) { figure in
-                VStack(alignment: .trailing, spacing: 1) {
-                    Tag(figure.title)
-                    Text(figure: Format.bytes(figure.bytes), figureSize)
-                }
-                .fixedSize()
-                .accessibilityElement(children: .combine)
-            }
-        }
-        .padding(.bottom, -figureSize * Typeface.current.descent)
-    }
-}
+// MARK: 封面
 
 /// 首次扫描和扫描失败时的整页封面。
 struct Cover: View {
@@ -244,7 +194,7 @@ struct Cover: View {
         .foregroundStyle(Color.chalk)
         .padding(28)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background { Hide() }
+        .background(Color.coal)
         .accessibilityElement(children: .contain)
     }
 }
@@ -274,14 +224,14 @@ struct SearchField: View {
             if !text.isEmpty { Button(L("清除", "Clear")) { text = "" }.buttonStyle(.word) }
         }
         .padding(.bottom, 5)
-        .overlay(alignment: .bottom) { Rectangle().fill(focused ? Color.ink : .hairline).frame(height: focused ? 2 : 1) }
+        .overlay(alignment: .bottom) { Rectangle().fill(focused ? Color.ink : .quiet).frame(height: focused ? 2 : 1) }
         .frame(maxWidth: .infinity)
         .onChange(of: requests) { focused = true }
     }
 }
 
 // MARK: 目录
-// 一级菜单，字号 21，比右边列表的 18 高一级。
+// “工具”页的一级菜单，字号 21，比右边列表的 18 高一级。
 
 struct IndexColumn: View {
     @Bindable var model: AppModel
@@ -306,20 +256,13 @@ struct IndexColumn: View {
 
     private var groups: [Group] {
         [
-            Group(title: L("总览", "Overview"), entries: [
-                entry(.all),
-                Entry(item: .advice, title: L("去留建议", "Suggestions"), count: report.advice().filter { !model.keptAdvice.contains($0.id) }.count),
-            ]),
+            Group(title: L("总览", "Overview"), entries: [entry(.all)]),
             Group(title: L("值得看看", "Worth a Look"), entries: [ToolFilter.idle, .leftover, .retired, .oldVersions].map(entry)),
-            Group(title: L("后台", "Background"), entries: [
-                entry(.running),
-                Entry(item: .autostart, title: L("开机自启", "Autostart"), count: report.autostartEntries.filter(\.item.isEffective).count),
-            ]),
+            Group(title: L("后台", "Background"), entries: [entry(.running)]),
             Group(title: L("用途", "By Use"), entries: ToolCategory.allCases.map { entry(.category($0)) }.filter { $0.count > 0 }),
             Group(title: L("其他", "Other"), entries: [
                 entry(.unknown),
                 Entry(item: .unlisted, title: L("规则库未收录", "Not in Library"), count: report.unlistedApps.count),
-                Entry(item: .history, title: L("清理记录", "Cleanup Log"), count: model.history.count),
             ]),
         ]
     }
@@ -354,31 +297,6 @@ struct IndexColumn: View {
             }
         }
         .accessibilityLabel(L("目录", "Sidebar"))
-    }
-}
-
-/// 固定在目录底部，不跟着滚动。
-private struct SettingsRow: View {
-    @Environment(\.openWindow) private var openWindow
-    @State private var hovering = false
-
-    var body: some View {
-        Button { openWindow(id: SettingsButton.window) } label: {
-            VStack(spacing: 0) {
-                Rule()
-                HStack(alignment: .firstTextBaseline, spacing: 0) {
-                    Text(display: L("设置", "Settings"), 21)
-                    Spacer(minLength: 6)
-                    Text("⌘,").copy(12).quiet()
-                }
-                .padding(.horizontal, 20).frame(height: 50)
-                .background(hovering ? Color.hover : .clear)
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .onHover { hovering = $0 }
-        .accessibilityLabel(L("设置", "Settings"))
     }
 }
 

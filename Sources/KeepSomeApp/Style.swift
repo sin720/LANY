@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// 界面的视觉规范：炭黑、暖白、一种荧光绿；收紧的粗黑大字；通栏细线；没有圆角和阴影。
+// 界面的视觉规范：炭黑、暖白、一种荧光绿，层叠的每一页另有一种纯色（按主题换）；收紧的粗黑大字；通栏细线；没有圆角、阴影和纹理。
 import AppKit
 import KeepSomeCore
 import SwiftUI
@@ -23,9 +23,11 @@ extension Color {
     /// 荧光绿只当记号笔用：标出当前位置和需要留意的内容。上面的字固定用炭黑。
     static let marker = adaptive(0xB2FF59, 0xB2FF59)
     static let onMarker = adaptive(0x1C1C1B, 0x1C1C1B)
-    /// 页头不分深浅，一直是炭黑底白字。
+    /// 表头、封面和弹窗的标题区不分深浅，一直是炭黑底白字。
     static let coal = adaptive(0x222221, 0x222221)
     static let chalk = adaptive(0xFEFEFA, 0xFEFEFA)
+    /// 不分深浅的颜色。主题里每一页的底色和字色用它。
+    static func fixed(_ hex: UInt32) -> Color { adaptive(hex, hex) }
 }
 
 /// 选中的行反白显示，里面的文字跟着换色。
@@ -67,28 +69,6 @@ struct Rule: View {
         Rectangle().fill(light ? Color.hairline : .ink)
             .frame(width: vertical ? width : nil, height: vertical ? nil : width)
             .accessibilityHidden(true)
-    }
-}
-
-// MARK: 毛皮纹理
-
-struct Hide: View {
-    private static let image = Bundle.main.url(forResource: "Hide", withExtension: "jpg").flatMap(NSImage.init(contentsOf:))
-    private static let natural = CGSize(width: 1600, height: 1000)
-
-    var body: some View {
-        GeometryReader { space in
-            Color.coal
-            if let image = Self.image {
-                // 靠右上对齐：图的右上角是留白，小字都放在那里。
-                let scale = max(space.size.width / Self.natural.width, space.size.height / Self.natural.height, 1)
-                Image(nsImage: image).resizable()
-                    .frame(width: Self.natural.width * scale, height: Self.natural.height * scale)
-                    .frame(width: space.size.width, height: space.size.height, alignment: .topTrailing)
-                    .clipped()
-            }
-        }
-        .accessibilityHidden(true)
     }
 }
 
@@ -323,6 +303,45 @@ struct NoticeRow<Action: View>: View {
 }
 extension NoticeRow where Action == EmptyView {
     init(tag: String, text: String) { self.init(tag: tag, text: text) { EmptyView() } }
+}
+
+// MARK: 主题
+
+/// 层叠的四页各用什么颜色。每页一种底色、一种字色，页头里只用这两种。
+/// 颜色不分深浅：浅色和深色外观下都要和正文的底色分得开。
+enum Theme: String, CaseIterable {
+    case tonal, muted, bold
+
+    static let key = "theme"
+    static let standard = Theme.tonal
+
+    var title: String {
+        switch self {
+        case .tonal: return L("单色深浅", "Tonal")
+        case .muted: return L("低饱和", "Muted")
+        case .bold: return L("高对比", "Bold")
+        }
+    }
+
+    /// 按页的顺序，每页的底色和字色。
+    private var palette: [(fill: UInt32, text: UInt32)] {
+        switch self {
+        // 同一种暖灰，由浅到深。
+        case .tonal: return [(0xF1F0EA, 0x1C1C1B), (0xD8D3C9, 0x1C1C1B), (0xA89F93, 0x1C1C1B), (0x4A433C, 0xFEFEFA)]
+        // 米白、雾蓝、灰褐、灰绿。
+        case .muted: return [(0xEFEDE6, 0x1C1C1B), (0xAEBBC8, 0x26333F), (0xC9B9AC, 0x46372E), (0xB7BFA8, 0x2F3824)]
+        // 钴蓝、荧光绿、纸白、朱红。荧光绿就是记号用的那一种。
+        case .bold: return [(0x1E30C8, 0xFEFEFA), (0xB2FF59, 0x1C1C1B), (0xF1F0EA, 0x1C1C1B), (0xCF4420, 0xFEFEFA)]
+        }
+    }
+    func fill(_ sheet: Sheet) -> Color { .fixed(palette[sheet.rawValue].fill) }
+    func text(_ sheet: Sheet) -> Color { .fixed(palette[sheet.rawValue].text) }
+    /// 这一页的底色算深还是浅。直接放在底色上的控件按它取墨色。
+    func scheme(_ sheet: Sheet) -> ColorScheme {
+        let hex = palette[sheet.rawValue].fill
+        let light = 0.299 * Double(hex >> 16 & 255) + 0.587 * Double(hex >> 8 & 255) + 0.114 * Double(hex & 255)
+        return light < 140 ? .dark : .light
+    }
 }
 
 // MARK: 外观设置

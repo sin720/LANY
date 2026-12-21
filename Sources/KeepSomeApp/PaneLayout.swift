@@ -5,20 +5,21 @@ import KeepSomeCore
 import SwiftUI
 
 enum Pane: String {
-    case masthead = "mastheadHeight"
+    // 页头改成顶对齐的大字后，高度的含义变了，所以换了一个名字重新记。
+    case masthead = "headerHeight"
     case sidebar = "sidebarWidth"
     case inspector = "inspectorWidth"
 
     var standard: Double {
         switch self {
-        case .masthead: return 164
+        case .masthead: return 120
         case .sidebar: return 264
         case .inspector: return 316
         }
     }
     var range: ClosedRange<Double> {
         switch self {
-        case .masthead: return 96...320
+        case .masthead: return 88...260
         case .sidebar: return (Language.current == .english ? 240 : 216)...420  // 下限刚好放得下最长的一项
         case .inspector: return 280...520
         }
@@ -29,6 +30,10 @@ enum Pane: String {
 struct PaneLayout {
     /// 中间列表至少留这么宽。
     private static let listMinimum = 400.0
+    /// 窗口最上面放搜索和红绿灯的一条。
+    static let bar = 34.0
+    /// 没展开的页露出来的高度。
+    static let strip = 46.0
 
     let window: CGSize
     let hasSidebar: Bool
@@ -38,7 +43,16 @@ struct PaneLayout {
         min(max(value, pane.range.lowerBound), max(min(pane.range.upperBound, limit), pane.range.lowerBound))
     }
 
-    func masthead(_ value: Double) -> Double { clamp(value, .masthead, limit: window.height * 0.45) }
+    /// 几页叠在一起能用的高度，和其中展开的那一页的高度。
+    var stack: Double { max(window.height - Self.bar, 0) }
+    var openSheet: Double { max(stack - Self.strip * Double(Sheet.allCases.count - 1), 0) }
+    func masthead(_ value: Double) -> Double { clamp(value, .masthead, limit: openSheet * 0.45) }
+    /// 一页的上边离这一叠的上边有多远：展开的那一页和它前面的依次往下错开一条，后面的贴着底边。
+    func offset(of sheet: Sheet, open: Sheet) -> Double {
+        sheet.rawValue <= open.rawValue
+            ? Self.strip * Double(sheet.rawValue)
+            : stack - Self.strip * Double(Sheet.allCases.count - sheet.rawValue)
+    }
     func inspector(_ value: Double) -> Double {
         clamp(value, .inspector, limit: window.width - Self.listMinimum - (hasSidebar ? Pane.sidebar.range.lowerBound : 0))
     }
@@ -55,6 +69,8 @@ struct PaneDivider: View {
     /// 可调的那一栏在分隔线的哪一边。
     let edge: Edge
     let size: Double
+    /// 被别的页压住时只画线，不能拖：把手是系统视图，压在下面也会改掉鼠标指针。
+    var active = true
     let resize: (Double) -> Void
 
     var body: some View {
@@ -64,8 +80,10 @@ struct PaneDivider: View {
             if vertical { Rule(vertical: true) } else { Color.clear.frame(height: 0) }
         }
         .overlay {
-            DividerHandle(title: title, edge: edge, size: size, resize: resize)
-                .frame(width: vertical ? 9 : nil, height: vertical ? nil : 9)
+            if active {
+                DividerHandle(title: title, edge: edge, size: size, resize: resize)
+                    .frame(width: vertical ? 9 : nil, height: vertical ? nil : 9)
+            }
         }
         .zIndex(1)
     }
