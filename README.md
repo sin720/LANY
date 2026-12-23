@@ -13,6 +13,10 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/sin720/LANY/releases/latest/download/LANY.zip"><b>下载 LANY</b></a> · <a href="#安装">安装说明</a>
+</p>
+
+<p align="center">
   中文 · <a href="README.en.md">English</a>
 </p>
 
@@ -39,7 +43,23 @@ AI 工具装得快，忘得也快：试过一次的浏览器、下载完就没�
 
 ## 安装
 
-安装包还没有公开发布，现在需要自己编译。先装好 Xcode，再在项目文件夹里运行：
+**[下载 LANY.zip](https://github.com/sin720/LANY/releases/latest/download/LANY.zip)**（最新版，Apple 芯片和 Intel 通用，需要 macOS 14 或以上）
+
+1. 解压，把 LANY 拖进“应用程序”。
+2. 打开 LANY。macOS 会拦下来，提示无法验证它是否包含恶意软件。点“完成”，不要点“移到废纸篓”。
+3. 打开“系统设置 › 隐私与安全性”，拉到下面的“安全性”，在提到 LANY 的那一行点“仍要打开”，再按提示确认。
+
+会被拦是因为安装包还没有经过 Apple 公证，不是文件坏了。每次下载的新版本只需要这样放行一次。习惯用终端的话，可以用一条命令代替第 2、3 步：
+
+```bash
+xattr -dr com.apple.quarantine /Applications/LANY.app
+```
+
+更新时先退出 LANY，重新下载，换掉“应用程序”里的那一份，再放行一次。更新后 macOS 可能会请你重新允许以前给过的权限，例如“App 管理”。历次版本都在[发布页](https://github.com/sin720/LANY/releases)。
+
+### 自己编译
+
+不想用现成的安装包，也可以自己编译。先装好 Xcode，再在项目文件夹里运行：
 
 ```bash
 ./scripts/install.sh
@@ -48,6 +68,8 @@ AI 工具装得快，忘得也快：试过一次的浏览器、下载完就没�
 它会编译 LANY 并装进“应用程序”。以后更新也运行这一条，运行前先退出 LANY。
 
 这样生成的应用只适合自己用，直接发给别人会被 macOS 拦截。只想生成、不安装，用 `./scripts/build-app.sh`，结果在 `dist/`。
+
+自己编译的版本和下载的版本应用标识不同，macOS 会把它们当成两个应用，设置和授权各记各的，装一种就够了。
 
 **字体（可选）：** 界面按 OPPO Sans 设计，没有装就用系统字体。它可以免费使用，但授权不允许另外提供下载渠道，所以没有放进仓库和应用里。请到 [ColorOS 官网](https://www.coloros.com/article/A00000074/)下载安装，再重新打开 LANY。
 

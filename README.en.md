@@ -13,6 +13,10 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/sin720/LANY/releases/latest/download/LANY.zip"><b>Download LANY</b></a> · <a href="#install">How to install</a>
+</p>
+
+<p align="center">
   <a href="README.md">中文</a> · English
 </p>
 
@@ -39,7 +43,23 @@ AI tools are quick to install and easy to forget: a browser you tried once, a mo
 
 ## Install
 
-There is no public download yet, so for now you need to build LANY yourself. Install Xcode first, then run this in the project folder:
+**[Download LANY.zip](https://github.com/sin720/LANY/releases/latest/download/LANY.zip)** (latest version, for Apple silicon and Intel, requires macOS 14 or later)
+
+1. Unzip it and drag LANY to your Applications folder.
+2. Open LANY. macOS blocks it and says it could not verify that LANY is free of malware. Click Done, not Move to Trash.
+3. Open System Settings › Privacy & Security, scroll down to Security, click Open Anyway in the line about LANY, then confirm.
+
+macOS blocks LANY because the download is not notarized by Apple yet, not because the file is broken. You only need to do this once for each version you download. If you prefer Terminal, one command replaces steps 2 and 3:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/LANY.app
+```
+
+To update, quit LANY, download it again, replace the copy in Applications and allow it once more. After an update, macOS may ask you again for permissions you already gave, such as App Management. All versions are on the [releases page](https://github.com/sin720/LANY/releases).
+
+### Build it yourself
+
+If you would rather not use the download, you can build LANY yourself. Install Xcode first, then run this in the project folder:
 
 ```bash
 ./scripts/install.sh
@@ -48,6 +68,8 @@ There is no public download yet, so for now you need to build LANY yourself. Ins
 This builds LANY and puts it in your Applications folder. Run the same command to update, and quit LANY first.
 
 An app built this way is only for your own Mac. If you send it to someone else, macOS will block it. To build without installing, run `./scripts/build-app.sh` and look in `dist/`.
+
+A copy you build and a copy you download have different app identifiers, so macOS treats them as two apps with separate settings and permissions. Install one or the other.
 
 LANY follows your Mac’s language. If Chinese (Simplified or Traditional) is your first language in System Settings, it opens in Simplified Chinese. Otherwise it opens in English. To switch, press ⌘, and choose a language at the top of the window. LANY remembers your choice.
 
