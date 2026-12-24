@@ -33,7 +33,7 @@ else
     else
         NOTARIZE=1
         for name in SIGN_IDENTITY NOTARY_PROFILE; do
-            if [[ -z "${!name:-}" ]]; then echo "缺少 $name，用法见脚本开头。" >&2; exit 2; fi
+            if [[ -z "${!name:-}" ]]; then echo "缺少 ${name}，用法见脚本开头。" >&2; exit 2; fi
         done
         if [[ "$SIGN_IDENTITY" != "Developer ID Application:"* ]]; then
             echo "正式发布要用 Developer ID Application 证书。没有的话用 UNNOTARIZED=1。" >&2; exit 2

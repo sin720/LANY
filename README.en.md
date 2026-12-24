@@ -73,7 +73,7 @@ A copy you build and a copy you download have different app identifiers, so macO
 
 LANY follows your Mac’s language. If Chinese (Simplified or Traditional) is your first language in System Settings, it opens in Simplified Chinese. Otherwise it opens in English. To switch, press ⌘, and choose a language at the top of the window. LANY remembers your choice.
 
-**Font (optional):** The interface is designed for OPPO Sans and uses the system font if you don't have it. OPPO Sans is free to use, but its license does not allow others to offer it for download, so it is not included here. Get it from the [ColorOS website](https://www.coloros.com/article/A00000074/) (in Chinese), install it and reopen LANY.
+**Font:** The interface uses OPPO Sans. It comes with the app, so there is nothing to install, and LANY does not add it to your system fonts.
 
 ## Features
 
@@ -271,5 +271,7 @@ LANY is licensed under [GPL-3.0](LICENSE).
 The locations of old command-line tool versions, and the approach of skipping versions that are running and keeping newer ones that were downloaded early, are based on [Mole](https://github.com/tw93/Mole) (GPL-3.0). This project is not affiliated with Mole.
 
 Most app identifiers and data folders come from public [Homebrew](https://formulae.brew.sh) data.
+
+The interface typeface is OPPO Sans 4.0. It is copyrighted by Guangdong OPPO Mobile Telecommunications Corp., Ltd. and included with LANY under its license agreement. GPL-3.0 covers the code only, not the font file. The agreement and details are in [Assets/Fonts](Assets/Fonts/README.md).
 
 Product names and icons belong to their respective owners. LANY is not affiliated with them.

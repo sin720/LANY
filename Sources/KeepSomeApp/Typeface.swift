@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // 界面统一用 OPPO Sans，中文和西文都是它。
-// 它的授权不允许另外提供下载渠道，所以不随应用附带，只用这台 Mac 上装好的；没有装就用系统字体。
+// 字体按它自带的许可协议随应用附带（Assets/Fonts），打开时只在本应用里启用，不装进系统。
+// 协议要求在软件里注明用了 OPPO Sans，写在设置的“关于”里，不要去掉。
+// 这台 Mac 上另外装了更新的版本就用更新的；直接运行没有打包的程序时找不到字体，用系统字体。
 import AppKit
 import KeepSomeCore
 import SwiftUI
@@ -28,7 +30,10 @@ struct Typeface {
     /// 西文字身比一般字体宽出来的部分，大字要多收这么多。1.0 版明显偏宽，3.0 起正常。
     let latinSlack: CGFloat
 
-    static let current = installed() ?? Typeface(version: nil, bold: "HelveticaNeue-Bold", regular: "HelveticaNeue")
+    static let current: Typeface = {
+        registerBundled()
+        return installed() ?? Typeface(version: nil, bold: "HelveticaNeue-Bold", regular: "HelveticaNeue")
+    }()
 
     private init(version: String?, bold: String, regular: String) {
         self.version = version
@@ -56,7 +61,17 @@ struct Typeface {
         latinSlack = max(0, width("n") / 1000 - 0.58) * 0.22
     }
 
-    /// 装了几个版本时用最新的。各版本的字体名不一样，所以按家族名找，再按粗细挑。
+    /// 启用应用里附带的字体，要赶在第一次找字体之前。
+    /// 这台 Mac 上已经装了同名的字体时系统不让重复启用，照旧用装好的那份，所以不看结果。
+    private static func registerBundled() {
+        guard let folder = Bundle.main.resourceURL?.appendingPathComponent("Fonts", isDirectory: true),
+            let files = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) else { return }
+        for file in files where file.pathExtension.lowercased() == "ttf" {
+            CTFontManagerRegisterFontsForURL(file as CFURL, .process, nil)
+        }
+    }
+
+    /// 附带的和这台 Mac 上装的合起来有几个版本时用最新的。各版本的字体名不一样，所以按家族名找，再按粗细挑。
     private static func installed() -> Typeface? {
         let manager = NSFontManager.shared
         let found = manager.availableFontFamilies
@@ -73,8 +88,10 @@ struct Typeface {
                     (members.first { $0.style == style } ?? members.min { abs($0.weight - weight) < abs($1.weight - weight) })?.name
                 }
                 guard let bold = pick("Bold", 9), let regular = pick("Regular", 5), let font = NSFont(name: bold, size: 12) else { return nil }
-                let text = CTFontCopyName(font, kCTFontVersionNameKey) as String? ?? ""
-                let number = String(text.drop { !$0.isNumber }.prefix { $0.isNumber || $0 == "." })
+                // 4.0 的版本写在家族名里（OPPO Sans 4.0），字体文件里记的是另一套编号（1.700），不能用。
+                func digits(_ text: String) -> String { String(text.drop { !$0.isNumber }.prefix { $0.isNumber || $0 == "." }) }
+                let named = digits(family)
+                let number = named.isEmpty ? digits(CTFontCopyName(font, kCTFontVersionNameKey) as String? ?? "") : named
                 return (Double(number) ?? 0, Typeface(version: number, bold: bold, regular: regular))
             }
         return found.max { $0.version < $1.version }?.face

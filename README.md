@@ -71,7 +71,7 @@ xattr -dr com.apple.quarantine /Applications/LANY.app
 
 自己编译的版本和下载的版本应用标识不同，macOS 会把它们当成两个应用，设置和授权各记各的，装一种就够了。
 
-**字体（可选）：** 界面按 OPPO Sans 设计，没有装就用系统字体。它可以免费使用，但授权不允许另外提供下载渠道，所以没有放进仓库和应用里。请到 [ColorOS 官网](https://www.coloros.com/article/A00000074/)下载安装，再重新打开 LANY。
+**字体：** 界面用 OPPO Sans，已经随应用附带，不用另外安装，也不会装进系统。
 
 ## 功能
 
@@ -271,5 +271,7 @@ KEEPSOME_SYSTEM_TESTS=1 swift test --filter SystemTests
 命令行工具旧版本的存放位置，以及“跳过正在运行的版本、不误删已提前下载的新版本”的做法，参考了 [Mole](https://github.com/tw93/Mole)（GPL-3.0）。本项目与 Mole 没有关联。
 
 多数应用标识和数据目录来自 [Homebrew](https://formulae.brew.sh) 的公开数据。
+
+界面字体是 OPPO Sans 4.0，版权归 OPPO 广东移动通信有限公司所有，按它的许可协议随 LANY 附带。GPL-3.0 只适用于代码，不适用于字体文件，协议和说明见 [Assets/Fonts](Assets/Fonts/README.md)。
 
 文中提到的产品名称和图标属于各自的所有者，LANY 与它们没有关联。

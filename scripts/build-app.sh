@@ -13,7 +13,7 @@ NAME="LANY"
 # 内部标识、代码模块和数据目录沿用旧名 keepsome，改了会丢掉已有的设置和授权。
 BUNDLE_ID="${BUNDLE_ID:-local.keepsome.app}"
 VERSION="1.0.0"
-BUILD="22"
+BUILD="23"
 SIGN_IDENTITY="${SIGN_IDENTITY:--}"
 APP="dist/$NAME.app"
 
@@ -26,6 +26,8 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN/KeepSomeApp" "$APP/Contents/MacOS/KeepSomeApp"
 cp Sources/KeepSomeCore/Resources/rules.json LICENSE Assets/AppIcon.icns "$APP/Contents/Resources/"
+# 界面字体和它的许可协议，协议要求两样放在一起。应用打开时从这里启用，见 Typeface.swift。
+cp -R Assets/Fonts "$APP/Contents/Resources/Fonts"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -66,4 +68,4 @@ SIGN_ARGS=(--force --options runtime --entitlements scripts/KeepSome.entitlement
 if [[ "$SIGN_IDENTITY" == "Developer ID"* ]]; then SIGN_ARGS+=(--timestamp); fi
 codesign "${SIGN_ARGS[@]}" "$APP"
 codesign --verify --strict "$APP"
-echo "已生成：${APP}（$VERSION，$(lipo -archs "$APP/Contents/MacOS/KeepSomeApp")）"
+echo "已生成：${APP}（${VERSION}，$(lipo -archs "$APP/Contents/MacOS/KeepSomeApp")）"
