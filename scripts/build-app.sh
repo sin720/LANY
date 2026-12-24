@@ -12,7 +12,7 @@ cd "$(dirname "$0")/.."
 NAME="LANY"
 # 内部标识、代码模块和数据目录沿用旧名 keepsome，改了会丢掉已有的设置和授权。
 BUNDLE_ID="${BUNDLE_ID:-local.keepsome.app}"
-VERSION="1.0.0"
+VERSION="1.0.1"
 BUILD="23"
 SIGN_IDENTITY="${SIGN_IDENTITY:--}"
 APP="dist/$NAME.app"
